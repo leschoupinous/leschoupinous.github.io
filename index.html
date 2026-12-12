@@ -2026,7 +2026,7 @@ render();
 .ax-lv button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#3a1f3c}
 .ax-lv i{display:block;border-radius:50%}
 .ax-lv button.on i{outline:4px solid #72243e;outline-offset:3px}
-.ax-yn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.ax-yn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
 .ax-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ax-p{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#3a1f3c;line-height:1.15;text-align:center}
 .ax-p img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 8px #6b3a6433)}
@@ -2082,7 +2082,7 @@ var IC={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',home:'<
 var FACE=[['à la tête',50,13,26,9],['au front',50,21,15,3],['aux oreilles',26,29.5,5.5,5.5],['aux oreilles',74,29.5,5.5,5.5],['aux yeux',50,27,17,3.5],['au nez',50,30.6,3.5,2.2],['aux dents',50,34.8,8,2.6],['au cou',50,40.5,12,3.5],['au bras',24,53,8,9],['au bras',76,53,8,9],['à la main',18,66,7.5,5.5],['à la main',82,66,7.5,5.5],['à la poitrine',50,49,17,5],['au ventre',50,62,17,7],['à la jambe',39,77,8,3.5],['à la jambe',61,77,8,3.5],['au genou',39,83,8,3],['au genou',61,83,8,3],['à la jambe',39,88,8,2.5],['à la jambe',61,88,8,2.5],['au pied',37,95,9,4],['au pied',63,95,9,4],['à mes parties intimes',50,72.3,6,3]];
 var DOS=[['à la tête',50,18,28,16],['au cou',50,40,10,3],['au bras',25,53,8,9],['au bras',75,53,8,9],['à la main',19,66,7.5,5.5],['à la main',81,66,7.5,5.5],['en haut du dos',50,50,17,7],['en bas du dos',50,62,17,5],['aux fesses',50,71,17,4.5],['à la jambe',39,84,8,8],['à la jambe',61,84,8,8],['au pied',38,95,9,4],['au pied',62,95,9,4]];
 var NIV=[['un peu',30,'#fbeaf0'],['moyen',42,'#f4c0d1'],['beaucoup',54,'#ed93b1'],['très fort',68,'#d4537e']];
-var BES=[['faim','J\'ai faim','faim'],['soif','J\'ai soif','soif'],['toilettes','Je veux aller aux toilettes','toilettes'],['fatigue','J\'ai sommeil','sommeil'],['froid','J\'ai froid','froid'],['chaud','J\'ai chaud','chaud'],['bruit','Il y a trop de bruit','trop de bruit'],['calme','J\'ai besoin de calme','besoin de calme'],['calin','Je veux un câlin','câlin'],['stop','Stop, arrête s\'il te plaît','stop']];
+var BES=[['faim','J\'ai faim','faim'],['soif','J\'ai soif','soif'],['toilettes','Je veux aller aux toilettes','toilettes'],['fatigue','J\'ai sommeil','sommeil'],['froid','J\'ai froid','froid'],['chaud','J\'ai chaud','chaud'],['bruit','Il y a trop de bruit','trop de bruit'],['calme','J\'ai besoin de calme','besoin de calme'],['calin','Je veux un câlin','câlin'],['stop','Stop, arrête s\'il te plaît','stop'],['encore','Encore, s\'il te plaît','encore'],['fini','C\'est fini','fini'],['attends','Attends, s\'il te plaît','attends'],['autrechose','Je veux autre chose','autre chose']];
 var s={v:'hub',dos:false,z:null,n:null,res:null,img:null,prev:null};
 var wrap=null,sosBtn=null;
 var FID={'86bNxjITNZQ':['Adulte autiste non verbal','Je suis autiste. Je communique sans parler.'],'A95gTuwCEZ8':['Adulte autiste','Je suis autiste.'],'PQbhuCDEYSs':['Parent d\'enfant autiste','Mon enfant est autiste.'],'qIEqaicPyXk':['Enfant autiste','Je suis autiste.'],'TGYkFzpMoIo':['Anxiété, attaque de panique','Je fais une crise d\'angoisse. J\'ai besoin de calme.'],'MFuJ1_mK_54':['Enfant TDAH','J\'ai un TDAH.']};
@@ -2092,7 +2092,8 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function telh(t){return 'tel:'+String(t||'').replace(/[^0-9+]/g,'')}
 function parle(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;u.pitch=1.25;var vs=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function top(back){return '<div class="ax-top">'+(back?'<button class="ax-ic" data-ax="back" aria-label="Retour">'+IC.back+'</button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Fermer">'+IC.home+'</button></div>'}
+function homeIc(){var i=document.querySelector('.nav [data-go=home] img');return i&&i.getAttribute('src')?'<img src="'+i.getAttribute('src')+'" alt="" style="width:40px;height:40px;object-fit:contain">':IC.home}
+function top(back){return '<div class="ax-top">'+(back?'<button class="ax-ic" data-ax="back" aria-label="Retour">'+IC.back+'</button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Accueil">'+homeIc()+'</button></div>'}
 function res(){if(!s.res)return '';return '<div class="ax-res" id="axres"><small>À montrer à un grand</small>'+(s.img?'<img src="'+s.img+'" alt="">':'')+'<p>'+s.res+'</p><button class="ax-big" data-ax="redire">'+IC.spk+'Le redire</button></div>'}
 function fmt(t){try{return new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function noter(z,n,dos){var c=lg('choupi-carnet',[]),now=Date.now(),l=c[0];if(l&&l.z===z&&now-l.t<600000){l.n=Math.max(l.n,n);l.t=now}else c.unshift({t:now,z:z,n:n,d:dos?1:0});sv('choupi-carnet',c.slice(0,300))}
@@ -2116,7 +2117,7 @@ function view(){
   if(s.z){h+='<div class="ax-lv">'+NIV.map(function(n,i){return '<button data-lv="'+i+'" class="'+(s.n===i?'on':'')+'"><i style="width:'+n[1]+'px;height:'+n[1]+'px;background:'+n[2]+'"></i>'+n[0]+'</button>'}).join('')+'</div>'}
   h+=res()+'<div style="height:30px"></div>';
  }else if(s.v==='besoin'){
-  h=top(true)+'<div class="ax-yn"><button class="ax-p" data-b="oui"><img src="'+P+'oui.webp" alt=""><span>oui</span></button><button class="ax-p" data-b="non"><img src="'+P+'non.webp" alt=""><span>non</span></button></div><div class="ax-g">'+
+  h=top(true)+'<div class="ax-yn"><button class="ax-p" data-b="oui"><img src="'+P+'oui.webp" alt=""><span>oui</span></button><button class="ax-p" data-b="non"><img src="'+P+'non.webp" alt=""><span>non</span></button><button class="ax-p" data-b="jesaispas"><img src="'+P+'jesaispas.webp" alt=""><span>je ne sais pas</span></button></div><div class="ax-g">'+
   BES.map(function(b){return '<button class="ax-p" data-b="'+b[0]+'"><img src="'+P+b[0]+'.webp" alt=""><span>'+b[2]+'</span></button>'}).join('')+'</div>'+res();
  }else if(s.v==='lock'){
   h=top(true)+'<div class="ax-t">Pour les grands</div><div class="ax-lock"><div>En quelle année es-tu né(e) ?</div><input id="axy" type="number" inputmode="numeric" placeholder="1985"><div class="ax-err" id="axe"></div><button class="ax-big" data-ax="unlock">Valider</button></div>';
@@ -2213,7 +2214,7 @@ function clk(e){
  if(z){var Z=s.dos?DOS:FACE;s.z=Z[+z.getAttribute('data-zi')][0];s.n=null;s.res=null;parle('J\'ai mal '+s.z);view();var l=wrap.querySelector('.ax-lv');if(l)l.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-ax');
  if(b.hasAttribute('data-lv')){s.n=+b.getAttribute('data-lv');noter(s.z,s.n,s.dos&&s.z!=='partout');return dire((s.z==='partout'?'J\'ai mal partout':'J\'ai mal '+s.z)+', '+NIV[s.n][0]+'.',P+'choupinou-soin.webp')}
- if(b.hasAttribute('data-b')){var id=b.getAttribute('data-b');if(id==='oui')return dire('Oui',P+'oui.webp');if(id==='non')return dire('Non',P+'non.webp');for(var i=0;i<BES.length;i++)if(BES[i][0]===id)return dire(BES[i][1],P+id+'.webp');return}
+ if(b.hasAttribute('data-b')){var id=b.getAttribute('data-b');if(id==='oui')return dire('Oui',P+'oui.webp');if(id==='non')return dire('Non',P+'non.webp');if(id==='jesaispas')return dire('Je ne sais pas',P+'jesaispas.webp');for(var i=0;i<BES.length;i++)if(BES[i][0]===id)return dire(BES[i][1],P+id+'.webp');return}
  if(b.hasAttribute('data-pk')){setSK(b.getAttribute('data-pk'));return go('mal')}
  if(b.hasAttribute('data-fid')){var c=lg('choupi-fid',{})||{};c.id=b.getAttribute('data-fid');sv('choupi-fid',c);s.msg=null;return go('carte')}
  if(b.hasAttribute('data-del')){var cn=lg('choupi-carnet',[]);cn.splice(+b.getAttribute('data-del'),1);sv('choupi-carnet',cn);return view()}
