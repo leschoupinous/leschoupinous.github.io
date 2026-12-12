@@ -2002,6 +2002,7 @@ render();
 .ax button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ax-top{display:flex;justify-content:space-between;align-items:center;min-height:52px}
 .ax-ic{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -8px #4a2f55aa}
+.ax-bk{width:56px;height:56px;padding:0!important;filter:drop-shadow(0 6px 8px #4a2f5544)}.ax-bk svg{width:56px;height:56px;display:block}
 .ax-ic svg{width:26px;height:26px;stroke:#a2457c;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ax-t{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:24px;color:#5e1f4c;text-align:center;margin:6px 0 12px}
 .ax-hub{display:grid;gap:14px}
@@ -2093,7 +2094,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){retur
 function telh(t){return 'tel:'+String(t||'').replace(/[^0-9+]/g,'')}
 function parle(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;u.pitch=1.25;var vs=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function homeIc(){var i=document.querySelector('.nav [data-go=home] img');return i&&i.getAttribute('src')?'<img src="'+i.getAttribute('src')+'" alt="" style="width:40px;height:40px;object-fit:contain">':IC.home}
-function top(back){return '<div class="ax-top">'+(back?'<button class="ax-ic" data-ax="back" aria-label="Retour">'+IC.back+'</button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Accueil">'+homeIc()+'</button></div>'}
+function top(back){return '<div class="ax-top">'+(back?'<button class="ax-bk" data-ax="back" aria-label="Retour"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F4C0D1"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M27 15l-9 9 9 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Accueil">'+homeIc()+'</button></div>'}
 function res(){if(!s.res)return '';return '<div class="ax-res" id="axres"><small>À montrer à un grand</small>'+(s.img?'<img src="'+s.img+'" alt="">':'')+'<p>'+s.res+'</p><button class="ax-big" data-ax="redire">'+IC.spk+'Le redire</button></div>'}
 function fmt(t){try{return new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function noter(z,n,dos){var c=lg('choupi-carnet',[]),now=Date.now(),l=c[0];if(l&&l.z===z&&now-l.t<600000){l.n=Math.max(l.n,n);l.t=now}else c.unshift({t:now,z:z,n:n,d:dos?1:0});sv('choupi-carnet',c.slice(0,300))}
@@ -2113,7 +2114,7 @@ function view(){
   h=top(true)+'<div class="ax-sw"><button data-ax="peau" aria-label="Choisir l\'enfant" style="opacity:1;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px">'+['5','7','8','4'].map(function(i){return '<img src="'+P+'corps-face-'+i+'.webp" alt="" style="height:32px">'}).join('')+'</button><button data-ax="face" class="'+(s.dos?'':'on')+'" aria-label="Devant"><img src="'+P+'corps-face-'+k+'.webp" alt=""></button><button data-ax="dos" class="'+(s.dos?'on':'')+'" aria-label="Dos"><img src="'+P+'corps-dos-'+k+'.webp" alt=""></button></div>'+
   '<div class="ax-body"><img src="'+P+'corps-'+(s.dos?'dos':'face')+'-'+k+'.webp" alt="Enfant à toucher"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+
   Z.map(function(z,i){return '<ellipse class="ax-z'+(s.z===z[0]?' on':'')+'" data-zi="'+i+'" cx="'+z[1]+'" cy="'+z[2]+'" rx="'+z[3]+'" ry="'+z[4]+'"><title>'+z[0]+'</title></ellipse>'}).join('')+
-  '</svg></div><div class="ax-all"><button data-ax="partout"><img src="'+P+'corps-face-'+k+'.webp" alt="">J\'ai mal partout</button></div>';
+  (s.z==='partout'?'<ellipse class="ax-z on" cx="50" cy="50" rx="48" ry="49.5"/>':'')+'</svg></div><div class="ax-all"><button data-ax="partout"><img src="'+P+'corps-face-'+k+'.webp" alt="">J\'ai mal partout</button></div>';
   if(s.z){h+='<div class="ax-lv">'+NIV.map(function(n,i){return '<button data-lv="'+i+'" class="'+(s.n===i?'on':'')+'"><i style="width:'+n[1]+'px;height:'+n[1]+'px;background:'+n[2]+'"></i>'+n[0]+'</button>'}).join('')+'</div>'}
   h+=res()+'<div style="height:30px"></div>';
  }else if(s.v==='besoin'){
