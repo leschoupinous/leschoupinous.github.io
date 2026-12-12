@@ -914,7 +914,7 @@ let deco=autoDeco();
 function setDeco(k){deco=k;const[u,c,dk]=DECOS[k];const r=document.documentElement.style;r.setProperty('--deco',`url(${u})`);r.setProperty('--deco-c',c);document.body.classList.toggle('sombre',!!dk)}
 setDeco(deco);
 
-window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};
+window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};window.choupiEtat=()=>({pub:st.pub,ado:!!st.ado});
 
 const HUM_AD=[['Au fond des chaussettes','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['Je veux péter la forme','Plein d\'énergie à dépenser','jaune',9]];const HUM_EN=[['Aujourd\'hui, c\'est difficile','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['J\'ai plein d\'énergie','J\'ai envie de bouger','jaune',9]];const HUMEURS=HUM_AD.slice();
 const GUIDE=['creme','lilas','jaune'];
@@ -2098,7 +2098,8 @@ var FACE=[['à la tête',50,13,26,9],['au front',50,21,15,3],['aux oreilles',26,
 var DOS=[['à la tête',50,18,28,16],['au cou',50,40,10,3],['au bras',25,53,8,9],['au bras',75,53,8,9],['à la main',19,66,7.5,5.5],['à la main',81,66,7.5,5.5],['en haut du dos',50,50,17,7],['en bas du dos',50,62,17,5],['aux fesses',50,71,17,4.5],['à la jambe',39,84,8,8],['à la jambe',61,84,8,8],['au pied',38,95,9,4],['au pied',62,95,9,4]];
 var AFACE=[['à la tête',50,10,13,6.5],['au front',50,15.2,8,1.8],['aux oreilles',33.5,18.5,3,3],['aux oreilles',66.5,18.5,3,3],['aux yeux',50,19.5,8,1.7],['au nez',50,22,2.5,1.2],['aux dents',50,24.6,4.5,1.3],['au cou',50,30,6,2.5],['au bras',31,44,4.5,8],['au bras',69,44,4.5,8],['à la main',29,58,4.5,5],['à la main',71,58,4.5,5],['à la poitrine',50,40,14,5],['au ventre',50,50.5,14,5],['à la jambe',44,69,5,4],['à la jambe',56,69,5,4],['au genou',44,77,5,3],['au genou',56,77,5,3],['à la jambe',44,84,5,3],['à la jambe',56,84,5,3],['au pied',43,92,6,3],['au pied',57,92,6,3],['à mes parties intimes',50,61,5,2.5]];
 var ADOS=[['à la tête',50,15,14,11],['au cou',50,30,6,2.5],['au bras',31,44,4.5,8],['au bras',69,44,4.5,8],['à la main',29,58,4.5,5],['à la main',71,58,4.5,5],['en haut du dos',50,40,14,6],['en bas du dos',50,50.5,14,4],['aux fesses',50,59,14,4],['à la jambe',44,74,5,9],['à la jambe',56,74,5,9],['au pied',43,92,6,3],['au pied',57,92,6,3]];
-function isGr(){try{return JSON.parse(localStorage.getItem('pub'))==='adulte'}catch(e){return false}}
+function etat(){try{if(window.choupiEtat)return window.choupiEtat()}catch(e){}try{return {pub:JSON.parse(localStorage.getItem('pub')),ado:!!JSON.parse(localStorage.getItem('ado')||'false')}}catch(e){return {pub:null,ado:false}}}
+function isGr(){return etat().pub==='adulte'}
 function BP(){return isGr()?'adulte-':'corps-'}
 var NIV=[['un peu',30,'#fbeaf0'],['moyen',42,'#f4c0d1'],['beaucoup',54,'#ed93b1'],['très fort',68,'#d4537e']];
 var BES=[['faim','J\'ai faim','faim'],['soif','J\'ai soif','soif'],['toilettes','Je veux aller aux toilettes','toilettes'],['fatigue','J\'ai sommeil','sommeil'],['froid','J\'ai froid','froid'],['chaud','J\'ai chaud','chaud'],['bruit','Il y a trop de bruit','trop de bruit'],['calme','J\'ai besoin de calme','besoin de calme'],['calin','Je veux un câlin','câlin'],['stop','Stop, arrête s\'il te plaît','stop'],['encore','Encore, s\'il te plaît','encore'],['fini','C\'est fini','fini'],['attends','Attends, s\'il te plaît','attends'],['autrechose','Je veux autre chose','autre chose']];
@@ -2221,7 +2222,7 @@ function open(v){if(!wrap){wrap=document.createElement('div');wrap.className='ax
  s={v:v||'hub',dos:false,z:null,n:null,res:null,img:null,ok:false};wrap.style.display='flex';document.documentElement.style.overflow='hidden';view()}
 function close(){stopScan();try{speechSynthesis.cancel()}catch(e){}if(wrap)wrap.style.display='none';document.documentElement.style.overflow=''}
 function go(v){if(s.v==='scan'&&v!=='scan')stopScan();s.prev=s.v;s.v=v;s.z=null;s.n=null;s.res=null;s.img=null;s.conf=false;wrap.scrollTop=0;view()}
-function isAd(){try{return JSON.parse(localStorage.getItem('pub'))==='adulte'&&!JSON.parse(localStorage.getItem('ado')||'false')}catch(e){return false}}
+function isAd(){var e=etat();return e.pub==='adulte'&&!e.ado}
 function gate(v){if(s.ok||isAd()){s.ok=true;return go(v)}s.after=v;go('lock')}
 function dire(t,img){s.res=t;s.img=img||null;parle(t);view()}
 function inp(e){var t=e.target;
