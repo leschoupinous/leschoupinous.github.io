@@ -2022,6 +2022,7 @@ render();
 .ax-z.on{fill:#d4537e55;stroke:#993556;stroke-width:.6}
 .ax-all{display:flex;justify-content:center;margin-top:10px}
 .ax-all button{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:6px 18px 6px 6px;font-weight:800;font-size:16px;color:#3a1f3c;box-shadow:0 6px 12px -8px #4a2f55aa}
+.ax-all button.on{background:#d4537e;color:#fff;outline:3px solid #993556}.ax-all button.on .ax-pt{background:#fff}
 .ax-pt{display:grid;place-items:center;width:52px;height:66px;border-radius:50%;background:#d4537e33;border:2px solid #993556}.ax-all img{width:40px;height:54px;object-fit:contain}
 .ax-lv{display:flex;justify-content:space-around;align-items:flex-end;margin-top:16px;background:#fff;border-radius:24px;padding:16px 8px 10px}
 .ax-lv button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#3a1f3c}
@@ -2114,7 +2115,7 @@ function view(){
   h=top(true)+'<div class="ax-sw"><button data-ax="peau" aria-label="Choisir l\'enfant" style="opacity:1;display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:4px">'+['5','7','8','4'].map(function(i){return '<img src="'+P+'corps-face-'+i+'.webp" alt="" style="height:32px">'}).join('')+'</button><button data-ax="face" class="'+(s.dos?'':'on')+'" aria-label="Devant"><img src="'+P+'corps-face-'+k+'.webp" alt=""></button><button data-ax="dos" class="'+(s.dos?'on':'')+'" aria-label="Dos"><img src="'+P+'corps-dos-'+k+'.webp" alt=""></button></div>'+
   '<div class="ax-body"><img src="'+P+'corps-'+(s.dos?'dos':'face')+'-'+k+'.webp" alt="Enfant à toucher"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+
   Z.map(function(z,i){return '<ellipse class="ax-z'+(s.z===z[0]?' on':'')+'" data-zi="'+i+'" cx="'+z[1]+'" cy="'+z[2]+'" rx="'+z[3]+'" ry="'+z[4]+'"><title>'+z[0]+'</title></ellipse>'}).join('')+
-  (s.z==='partout'?'<ellipse class="ax-z on" cx="50" cy="50" rx="48" ry="49.5"/>':'')+'</svg></div><div class="ax-all"><button data-ax="partout"><span class="ax-pt"><img src="'+P+'corps-face-'+k+'.webp" alt=""></span>J\'ai mal partout</button></div>';
+  (s.z==='partout'?'<ellipse class="ax-z on" style="pointer-events:none" cx="50" cy="50" rx="48" ry="49.5"/>':'')+'</svg></div><div class="ax-all"><button data-ax="partout" class="'+(s.z==='partout'?'on':'')+'" aria-pressed="'+(s.z==='partout')+'"><span class="ax-pt"><img src="'+P+'corps-face-'+k+'.webp" alt=""></span>J\'ai mal partout</button></div>';
   if(s.z){h+='<div class="ax-lv">'+NIV.map(function(n,i){return '<button data-lv="'+i+'" class="'+(s.n===i?'on':'')+'"><i style="width:'+n[1]+'px;height:'+n[1]+'px;background:'+n[2]+'"></i>'+n[0]+'</button>'}).join('')+'</div>'}
   h+=res()+'<div style="height:30px"></div>';
  }else if(s.v==='besoin'){
@@ -2224,7 +2225,7 @@ function clk(e){
  if(a==='mal'||a==='besoin'||a==='montrer')return go(a);
  if(a==='calme'){close();if(sosBtn&&sosBtn.isConnected)sosBtn.click();return}
  if(a==='face'||a==='dos'){s.dos=a==='dos';s.z=null;s.n=null;s.res=null;return view()}
- if(a==='partout'){s.z='partout';s.n=null;s.res=null;parle('J\'ai mal partout');view();var l2=wrap.querySelector('.ax-lv');if(l2)l2.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(a==='partout'){if(s.z==='partout'){s.z=null;s.n=null;s.res=null;return view()}s.z='partout';s.n=null;s.res=null;parle('J\'ai mal partout');view();var l2=wrap.querySelector('.ax-lv');if(l2)l2.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(a==='redire'&&s.res)return parle(s.res);
  if(a==='peau')return go('peau');
  if(a==='grands'||a==='carte'||a==='profil'||a==='carnet'||a==='medecin'||a==='quefaire')return gate(a);
