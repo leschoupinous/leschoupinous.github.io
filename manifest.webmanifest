@@ -1,0 +1,17 @@
+{
+  "name": "Les Choupinous",
+  "short_name": "Choupinous",
+  "description": "Des petits moments doux pour les enfants et les grands, et un bouton Aide pour dire j'ai mal ou j'ai besoin.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbe3ef",
+  "theme_color": "#a2457c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
