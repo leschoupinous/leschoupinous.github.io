@@ -1,6 +1,6 @@
 // Les Choupinous : fonctionne sans réseau. Le cœur de l'appli et tout le bouton Aide sont gardés dès la première visite,
 // le reste (images des jeux, sons) est gardé au fur et à mesure qu'on s'en sert.
-const V='choupinous-be8b00018d';
+const V='choupinous-e6f4e51253';
 const CORE=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./aide/bouton-aide.webp", "./aide/bruit.webp", "./aide/calin.webp", "./aide/calme.webp", "./aide/chaud.webp", "./aide/choupinou-soin.webp", "./aide/corps-dos-1.webp", "./aide/corps-dos-2.webp", "./aide/corps-dos-3.webp", "./aide/corps-dos-4.webp", "./aide/corps-dos-5.webp", "./aide/corps-dos-6.webp", "./aide/corps-dos-7.webp", "./aide/corps-dos-8.webp", "./aide/corps-face-1.webp", "./aide/corps-face-2.webp", "./aide/corps-face-3.webp", "./aide/corps-face-4.webp", "./aide/corps-face-5.webp", "./aide/corps-face-6.webp", "./aide/corps-face-7.webp", "./aide/corps-face-8.webp", "./aide/faim.webp", "./aide/fatigue.webp", "./aide/froid.webp", "./aide/non.webp", "./aide/oui.webp", "./aide/soif.webp", "./aide/stop.webp", "./aide/toilettes.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
