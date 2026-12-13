@@ -1159,6 +1159,11 @@ const _reglAct0=reglAct;reglAct=function(a){
  if(a==='stnext'){const h=stH(st.sg,st.si);if(st.sp<h.p.length-1){tais();st.sp++;render()}return true}
  if(a==='stshare'){stShare();return true}
  return _reglAct0(a)};
+/* Histoires lues par Virginie : un fichier par histoire, début de chaque passage en secondes */
+const VOIXF={'Bulle et la luciole perdue':{src:'voix/bulle.mp3',t:[0,22.69,39.12,57.07,79.13,95.91,114.17,126.73,140.14,156.56,174]}};
+function voixFixe(h,k,cb){const v=VOIXF[h.n];if(!v||k+1>=v.t.length)return false;const a=window.recAud||(window.recAud=new Audio());const s=v.t[k],e=v.t[k+1];let fini=false;const done=ok=>{if(fini)return;fini=true;a.ontimeupdate=null;cb&&cb(ok)};
+ const go=()=>{try{a.currentTime=s}catch(_){}a.muted=false;a.play().catch(()=>done(false))};a.ontimeupdate=()=>{if(a.currentTime>=e-0.05){a.pause();done(true)}};a.onended=()=>done(true);a.onerror=()=>done(false);
+ const lance=()=>{if(a.src!==v.u){a.src=v.u;a.addEventListener('loadedmetadata',go,{once:true});a.load()}else go()};if(v.u)lance();else fetch(v.src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.u=URL.createObjectURL(b);lance()}).catch(()=>done(false));return true}
 
 V.wait=()=>`<button class="bigfig" data-pet="bleu" aria-label="Bulle">${fur('bleu',0)}</button><h1 class="hd center">Pose ton téléphone,<br>je garde ta place au chaud</h1><p class="sub2 center">Bulle fait une petite sieste en t'attendant.</p><div class="timer" id="t">${fmt(st.left)}</div><div class="center"><button class="chipb" data-act="musique">${mus?'♪ Musique douce : oui':'Musique douce : non'}</button></div><button class="big" data-act="done">Me revoilà !</button>`;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -1953,7 +1958,7 @@ function after(){
   if(st.view==='grains')grains();
   if(st.view==='respigo')respiRun();
   if(st.view==='guide')guideTick();
-  if(st.view==='histoire'&&st.hauto){if(!st.voix){st.voix=true;store.set('voix',true)}const h=HL()[st.hi];{const hfin=()=>{st.ht=setTimeout(()=>{if(st.view!=='histoire'||!st.hauto)return;if(st.hp<h.p.length-1){st.hp++;son('doux');render()}else{st.hauto=false;render()}},1500)},htx=(st.hp===0?h.n+'. ':'')+h.p[st.hp],hk=h.n+'|'+st.hp;if(window.RECK&&RECK.has(hk))voixJoue(hk,ok=>{if(st.view!=='histoire'||!st.hauto)return;ok?hfin():sayHip(htx,hfin)});else sayHip(htx,hfin)}}
+  if(st.view==='histoire'&&st.hauto){if(!st.voix){st.voix=true;store.set('voix',true)}const h=HL()[st.hi];{const hfin=()=>{st.ht=setTimeout(()=>{if(st.view!=='histoire'||!st.hauto)return;if(st.hp<h.p.length-1){st.hp++;son('doux');render()}else{st.hauto=false;render()}},1500)},htx=(st.hp===0?h.n+'. ':'')+h.p[st.hp],hk=h.n+'|'+st.hp;const hok=ok=>{if(st.view!=='histoire'||!st.hauto)return;ok?hfin():sayHip(htx,hfin)};if(window.RECK&&RECK.has(hk))voixJoue(hk,hok);else if(!(window.voixFixe&&voixFixe(h,st.hp,hok)))sayHip(htx,hfin)}}
   if(st.view==='squishy')squishy();
   if(st.view==='sos'&&st.sos===0){const cyc=()=>{const br=$('#br'),bt=$('#bt');if(!br)return;br.className='breath in';bt.textContent='Inspire…';st.br=setTimeout(()=>{br.className='breath out';bt.textContent='Souffle tout doucement…';st.br=setTimeout(cyc,6000)},4000)};setTimeout(cyc,60)}
   if(st.view==='sable')sand();
