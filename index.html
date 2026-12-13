@@ -2107,7 +2107,7 @@ render();
 .ax *{box-sizing:border-box}
 .ax button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ax-top{display:flex;justify-content:space-between;align-items:center;min-height:52px}
-.ax-ic{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -8px #4a2f55aa}
+.ax-ic{width:auto;height:auto;min-width:76px;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 10px 6px;box-shadow:0 6px 14px -8px #4a2f55aa}.ax-ic img{width:58px!important;height:58px!important;object-fit:contain}.ax-icl{font-size:13px;font-weight:800;color:#5a2d5c;line-height:1.1}
 .ax-bk{width:56px;height:56px;padding:0!important;filter:drop-shadow(0 6px 8px #4a2f5544)}.ax-bk svg{width:56px;height:56px;display:block}
 .ax-ic svg{width:26px;height:26px;stroke:#a2457c;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ax-t{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:24px;color:#5e1f4c;text-align:center;margin:6px 0 12px}
@@ -2206,7 +2206,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){retur
 function telh(t){return 'tel:'+String(t||'').replace(/[^0-9+]/g,'')}
 function parle(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;u.pitch=1.05;var vs=speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});if(window.CHOUPI_VOIX)u.voice=window.CHOUPI_VOIX;else if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function homeIc(){var i=document.querySelector('.nav [data-go=home] img');return i&&i.getAttribute('src')?'<img src="'+i.getAttribute('src')+'" alt="" style="width:40px;height:40px;object-fit:contain">':IC.home}
-function top(back){return '<div class="ax-top">'+(back?'<button class="ax-bk" data-ax="back" aria-label="Retour"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F4C0D1"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M27 15l-9 9 9 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Accueil">'+homeIc()+'</button></div>'}
+function top(back){return '<div class="ax-top">'+(back?'<button class="ax-bk" data-ax="back" aria-label="Retour"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F4C0D1"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M27 15l-9 9 9 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'<span></span>')+'<button class="ax-ic" data-ax="close" aria-label="Accueil">'+homeIc()+'<b class="ax-icl">Accueil</b></button></div>'}
 function res(){if(!s.res)return '';return '<div class="ax-res" id="axres"><small>À montrer à un grand</small>'+(s.img?'<img src="'+s.img+'" alt="">':'')+'<p>'+s.res+'</p><button class="ax-big" data-ax="redire">'+IC.spk+'Le redire</button></div>'}
 function fmt(t){try{return new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function noter(z,n,dos){var c=lg('choupi-carnet',[]),now=Date.now(),l=c[0];if(l&&l.z===z&&now-l.t<600000){l.n=Math.max(l.n,n);l.t=now}else c.unshift({t:now,z:z,n:n,d:dos?1:0});sv('choupi-carnet',c.slice(0,300))}
