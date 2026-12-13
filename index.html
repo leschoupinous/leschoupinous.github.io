@@ -1104,11 +1104,12 @@ V.reglages=()=>`${back('home')}${infoCss}<h1 class="hd">Réglages</h1>
 <div class="regl"><span>Moins d'animations</span><button class="tog ${store.get('reduit',false)?'on':''}" data-act="rreduit">${store.get('reduit',false)?'Oui':'Non'}</button></div>
 <div class="regl"><span>Décor</span><button class="tog on" data-act="deco">${store.get('decoMan',null)?DNOMS[deco]:'Automatique ('+DNOMS[deco]+')'}</button></div>${st.pub==='enfant'?`<div class="regl"><span>Choupinou des 20 minutes</span><button class="tog ${vgOn()?'on':''}" data-vg="tog">${vgOn()?'Oui':'Non'}</button></div>`:''}<div class="regl"><span>Son</span><button class="tog ${st.son?'on':''}" data-act="son">${st.son?'Activé':'Coupé'}</button></div></div>
 <div class="infob"><h2>Carte Flash Info Différence</h2>${(()=>{const A=window.choupiAide;const n=A&&A.nom();return n?`<p>Carte activée : <b>${n}</b>. Elle apparaît dans le bouton Aide.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="soft" data-act="fidvoir">Voir ou modifier</button></div>`:`<p>Vous avez une carte Flash Info Différence ? Scannez son QR code pour l'avoir aussi sur le téléphone.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="soft" data-act="fidscan">J'ai une carte</button>${st.pub==='adulte'&&!st.ado?'<a class="soft" href="https://flashinfodifference.com" target="_blank" rel="noopener" style="text-decoration:none">Découvrir les cartes</a>':''}</div>`})()}</div>
+<div class="infob"><h2>Ta voix pour les histoires</h2><p>Enregistre-toi en lisant les histoires, un petit bout à la fois. Elles seront lues avec ta voix sur ce téléphone.</p><button class="soft" data-go="studio">Ouvrir le studio</button></div>
 <div class="infob"><h2>Mes trésors</h2><p>Ton bocal, ta couverture, ton carnet et tes cœurs vivent sur ce téléphone. Fais une sauvegarde pour ne jamais les perdre.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="soft" data-act="rsave">Sauvegarder</button><button class="soft" data-act="rload">Restaurer</button><input type="file" id="rfile" accept=".json,application/json" style="display:none"></div></div>
 <div class="infob"><h2>Tout effacer</h2><p>Remet l'application à zéro sur ce téléphone.</p><button class="soft" data-act="rraz" id="rraz">${st.razok?'Touche encore pour confirmer':'Tout effacer'}</button></div>
 <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><button class="soft" data-go="parents">Pour les parents</button><button class="soft" data-go="legal">Mentions légales</button></div>`;
 function reglApply(){document.body.classList.toggle('gros',!!store.get('gros',false));document.body.classList.toggle('reduit',!!store.get('reduit',false))}
-function reglAct(a){
+var reglAct=function(a){
  if(a==='fidscan'){window.choupiAide&&window.choupiAide.open('scan');return true}
  if(a==='fidvoir'){window.choupiAide&&window.choupiAide.open('carte');return true}
  if(a==='rgros'){store.set('gros',!store.get('gros',false));reglApply();render();return true}
@@ -1116,8 +1117,43 @@ function reglAct(a){
  if(a==='rsave'){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}const data=JSON.stringify(o),fn='les-choupinous-sauvegarde.json';(async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:fn,data});toast('Sauvegarde prête !');return}}catch(e){toast('Sauvegarde annulée.');return}const b=new Blob([data],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Sauvegarde prête !')})();return true}
  if(a==='rload'){const f=$('#rfile');f.onchange=()=>{const fi=f.files[0];if(!fi)return;fi.text().then(t=>{try{const o=JSON.parse(t);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));toast('Tes trésors sont revenus !');setTimeout(()=>location.reload(),900)}catch(e){toast('Ce fichier ne marche pas.')}})};f.click();return true}
  if(a==='rraz'){if(!st.razok){st.razok=true;render();setTimeout(()=>{st.razok=false},4000);return true}localStorage.clear();location.reload();return true}
- return false}
+ return false};
 (()=>{const s=document.createElement('style');s.textContent='body.gros{font-size:112%}body.gros .sub2,body.gros .opt,body.gros .tl span{font-size:1.08em}body.reduit *{animation:none!important}';document.head.appendChild(s);try{reglApply()}catch(e){}})();
+/* Studio : la voix d'un grand pour les histoires, gardée sur ce téléphone */
+const VDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('choupi-voix',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async get(k){const d=await this.open();return new Promise(res=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})},
+ async put(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('c','readwrite');t.objectStore('c').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ async keys(){const d=await this.open();return new Promise(res=>{const q=d.transaction('c').objectStore('c').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}};
+window.RECK=new Set();try{VDB.keys().then(ks=>ks.forEach(k=>RECK.add(k))).catch(()=>{})}catch(e){}
+window.recAud=null;
+function voixJoue(k,cb){VDB.get(k).then(v=>{if(!v){cb&&cb(false);return}const a=window.recAud||(window.recAud=new Audio());a.onended=()=>cb&&cb(true);a.onerror=()=>cb&&cb(false);a.muted=false;a.src=URL.createObjectURL(v.b);a.play().catch(()=>cb&&cb(false))}).catch(()=>cb&&cb(false))}
+function voixDeverrouille(){try{const a=window.recAud||(window.recAud=new Audio());if(!a.src){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}const u=a.src;a.muted=true;a.play().catch(()=>{}).finally(()=>{a.muted=false;if(a.src===u)a.pause()})}catch(e){}}
+const STG=()=>[['e','Histoires pour les petits',typeof HISTOIRES!=='undefined'?HISTOIRES:[]],['a','Histoires pour s\'endormir (grands)',typeof HIST_AD!=='undefined'?HIST_AD:[]]];
+const stH=(g,i)=>STG().find(x=>x[0]===g)[2][i];
+const stKey=(h,p)=>h.n+'|'+p;
+const stCss=`<style>.stl button{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border-radius:18px;padding:12px 16px;margin:8px 0;font-weight:800;color:#3a1f3c;text-align:left;box-shadow:0 8px 16px -12px #4a2f55aa}.stl small{font-weight:700;color:#8a5a8c;white-space:nowrap;margin-left:10px}.sttx{background:#fff;border-radius:22px;padding:18px 18px;font-size:21px;line-height:1.55;color:#2e1a30;margin:10px 0;box-shadow:0 8px 16px -12px #4a2f55aa}.stb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}.stb button{border-radius:999px;padding:13px 20px;font-weight:800;font-size:17px;background:#fff;color:#5a2d5c;box-shadow:0 6px 14px -10px #4a2f55aa}.stb .rec{background:#d4537e;color:#fff}.stb .rec.on{background:#3a1f3c;animation:stp 1.2s infinite}@keyframes stp{50%{transform:scale(1.06)}}.stinfo{background:#fffffff0;border-radius:18px;padding:10px 14px;color:#5a2d5c;font-weight:700;margin:10px 0}</style>`;
+V.studio=()=>`${back('reglages')}${stCss}<h1 class="hd">Ta voix pour les histoires</h1><div class="stinfo">Lis les histoires un petit bout à la fois. Dès qu'un passage est enregistré, c'est ta voix qui le lit sur ce téléphone, à la place de la voix du téléphone.</div>${STG().map(([g,t,L])=>`<h2 class="hd" style="font-size:19px;margin-top:16px">${t}</h2><div class="stl">${L.map((h,i)=>{const n=h.p.filter((_,p)=>RECK.has(stKey(h,p))).length;return `<button data-act="stdo:${g}:${i}"><span>${h.n}</span><small>${n===h.p.length?'✓ finie':n+' / '+h.p.length}</small></button>`}).join('')}</div>`).join('')}<div class="stinfo">Tes enregistrements restent sur ce téléphone. Si tu effaces les données de Safari, ils disparaissent : pense à les partager pour les garder.</div>`;
+V.studioh=()=>{const h=stH(st.sg,st.si),p=st.sp,k=stKey(h,p),has=RECK.has(k),rec=!!st.srec;const txt=(p===0?'<b>'+h.n+'.</b><br>':'')+h.p[p].replace(/HIP ?!?/g,'Hip !');const n=h.p.filter((_,q)=>RECK.has(stKey(h,q))).length;
+ return `${back('studio')}${stCss}<h1 class="hd" style="font-size:22px">${h.n}</h1><p class="stinfo center" style="margin:6px 0">Passage ${p+1} sur ${h.p.length} ${has?'· ✓ enregistré':''}</p><div class="sttx">${txt}</div>
+ <div class="stb">${rec?`<button class="rec on" data-act="ststop">⏹ J'ai fini</button>`:`<button class="rec" data-act="strec">🔴 ${has?'Refaire':'Enregistrer'}</button>${has?`<button data-act="stplay">▶ Réécouter</button>`:''}`}</div>
+ ${rec?'':`<div class="stb"><button data-act="stprev" ${p===0?'disabled style="opacity:.4"':''}>‹ Avant</button><button data-act="stnext" ${p>=h.p.length-1?'disabled style="opacity:.4"':''}>Après ›</button></div>`}
+ ${!rec&&n?`<div class="stb"><button data-act="stshare">Partager les fichiers (${n})</button></div>`:''}<div class="stinfo" style="font-size:14px">Astuce : si tu te trompes, fais une petite pause et reprends la phrase. Ou touche « Refaire ».</div>`};
+async function stRec(){const h=stH(st.sg,st.si),k=stKey(h,st.sp);try{tais();const s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true,autoGainControl:true}});
+ const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';const r=new MediaRecorder(s,mt?{mimeType:mt}:undefined),ch=[];
+ r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());st.srec=null;const b=new Blob(ch,{type:r.mimeType||mt||'audio/mp4'});if(b.size<3000){toast('C\'était un peu court. On recommence ?');render();return}try{await VDB.put(k,{b,t:b.type});RECK.add(k);toast('C\'est gardé !')}catch(e){toast('Impossible de garder l\'enregistrement sur ce téléphone.')}render()};
+ st.srec=r;r.start();render()}catch(e){st.srec=null;toast('Le micro n\'est pas accessible. Ouvre le vrai site dans Safari et autorise le micro.');render()}}
+async function stShare(){const h=stH(st.sg,st.si),g=st.sg,i=st.si,files=[];for(let p=0;p<h.p.length;p++){const v=await VDB.get(stKey(h,p));if(!v)continue;const ext=/webm/.test(v.t)?'webm':'m4a';files.push(new File([v.b],`${g==='e'?'enfant':'grand'}-${String(i+1).padStart(2,'0')}-passage-${String(p+1).padStart(2,'0')}.${ext}`,{type:v.t||'audio/mp4'}))}
+ if(!files.length)return;try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:h.n});return}}catch(e){if(e&&e.name==='AbortError')return}
+ files.forEach((f,j)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},j*400))}
+const _reglAct0=reglAct;reglAct=function(a){
+ if(a.startsWith('stdo:')){const[,g,i]=a.split(':');st.sg=g;st.si=+i;const h=stH(g,+i);st.sp=Math.max(0,h.p.findIndex((_,p)=>!RECK.has(stKey(h,p))));go('studioh');return true}
+ if(a==='strec'){stRec();return true}
+ if(a==='ststop'){try{st.srec&&st.srec.stop()}catch(e){}return true}
+ if(a==='stplay'){tais();voixJoue(stKey(stH(st.sg,st.si),st.sp));return true}
+ if(a==='stprev'){if(st.sp>0){tais();st.sp--;render()}return true}
+ if(a==='stnext'){const h=stH(st.sg,st.si);if(st.sp<h.p.length-1){tais();st.sp++;render()}return true}
+ if(a==='stshare'){stShare();return true}
+ return _reglAct0(a)};
 
 V.wait=()=>`<button class="bigfig" data-pet="bleu" aria-label="Bulle">${fur('bleu',0)}</button><h1 class="hd center">Pose ton téléphone,<br>je garde ta place au chaud</h1><p class="sub2 center">Bulle fait une petite sieste en t'attendant.</p><div class="timer" id="t">${fmt(st.left)}</div><div class="center"><button class="chipb" data-act="musique">${mus?'♪ Musique douce : oui':'Musique douce : non'}</button></div><button class="big" data-act="done">Me revoilà !</button>`;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -1456,7 +1492,7 @@ V.guide=()=>{const g=GUIDES[st.gid],k=st.gs;const done=k>=g.steps.length;return 
 ${k<0?`<p class="sub2 center" style="margin-top:10px">${st.voix?'Tu pourras fermer les yeux : une voix douce te guide et passe toute seule à la suite.':'Les étapes défilent toutes seules : regarde la petite barre rose avancer.'}</p><button class="big" data-act="gstart">On commence</button>`:done?`<button class="big" data-go="calme">Merci ${NOMS[g.c][0]} !</button>`:`<div class="row"><button class="soft" data-act="gpause">${st.gp?'Reprendre':'Pause'}</button><button class="soft" data-act="gnext">Étape suivante ›</button></div>`}`};
 let VOIX=null;function pickVoice(){try{const bad=/Flo|Sandy|Shelley|Grandma|Grandpa|Grand-|Reed|Rocko|Eddy|Jacques|Bad|Bells|Bubbles|Cellos|Good|Jester|Organ|Trinoids|Whisper|Wobble|Zarvox|Bahh|Boing|Junior|Ralph|Albert|Fred|Kathy|Superstar/i,v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)&&!bad.test(v.name)),q=/premium|enhanced|amélior|neural|natural|online/i,nice=/Amélie|Amelie|Audrey|Aurélie|Marie|Denise|Julie|Céline|Vivienne|Eloise|Brigitte/i;VOIX=v.find(x=>nice.test(x.name)&&q.test(x.name))||v.find(x=>q.test(x.name)&&!/Thomas|Henri|Daniel|Paul|Remy|Guillaume/i.test(x.name))||v.find(x=>q.test(x.name))||v.find(x=>nice.test(x.name))||v.find(x=>x.lang==='fr-FR')||v[0]||null;window.CHOUPI_VOIX=VOIX}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function tais(){try{speechSynthesis.cancel()}catch(e){}clearTimeout(st.vsafe)}
+function tais(){try{speechSynthesis.cancel()}catch(e){}try{window.recAud&&window.recAud.pause()}catch(e){}clearTimeout(st.vsafe)}
 function dire(t,cb){if(!st.voix||!('speechSynthesis' in window))return false;tais();let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(st.vsafe);cb&&cb()};
  const u=new SpeechSynthesisUtterance(t.replace(/…/g,'... ').replace(/\(|\)/g,', '));u.lang='fr-FR';if(VOIX)u.voice=VOIX;u.rate=.8;u.pitch=1.05;u.volume=.95;u.onend=fin;u.onerror=fin;
  st.vsafe=setTimeout(fin,t.length*110+6000);speechSynthesis.speak(u);return true}
@@ -1912,7 +1948,7 @@ function after(){
   if(st.view==='grains')grains();
   if(st.view==='respigo')respiRun();
   if(st.view==='guide')guideTick();
-  if(st.view==='histoire'&&st.hauto){if(!st.voix){st.voix=true;store.set('voix',true)}const h=HL()[st.hi];sayHip((st.hp===0?h.n+'. ':'')+h.p[st.hp],()=>{st.ht=setTimeout(()=>{if(st.view!=='histoire'||!st.hauto)return;if(st.hp<h.p.length-1){st.hp++;son('doux');render()}else{st.hauto=false;render()}},1500)})}
+  if(st.view==='histoire'&&st.hauto){if(!st.voix){st.voix=true;store.set('voix',true)}const h=HL()[st.hi];{const hfin=()=>{st.ht=setTimeout(()=>{if(st.view!=='histoire'||!st.hauto)return;if(st.hp<h.p.length-1){st.hp++;son('doux');render()}else{st.hauto=false;render()}},1500)},htx=(st.hp===0?h.n+'. ':'')+h.p[st.hp],hk=h.n+'|'+st.hp;if(window.RECK&&RECK.has(hk))voixJoue(hk,ok=>{if(st.view!=='histoire'||!st.hauto)return;ok?hfin():sayHip(htx,hfin)});else sayHip(htx,hfin)}}
   if(st.view==='squishy')squishy();
   if(st.view==='sos'&&st.sos===0){const cyc=()=>{const br=$('#br'),bt=$('#bt');if(!br)return;br.className='breath in';bt.textContent='Inspire…';st.br=setTimeout(()=>{br.className='breath out';bt.textContent='Souffle tout doucement…';st.br=setTimeout(cyc,6000)},4000)};setTimeout(cyc,60)}
   if(st.view==='sable')sand();
@@ -2013,7 +2049,7 @@ app.addEventListener('click',e=>{
   if(a==='stopamb'){ambStopAll();return render()}
   if(a==='gstart'){st.gs=0;son('doux');return render()}
   if(a==='voix'){return;st.voix=!st.voix;store.set('voix',st.voix);if(!st.voix)tais();return render()}
-  if(a==='hlire'){st.hauto=!st.hauto;if(!st.hauto){tais();clearTimeout(st.ht)}return render()}
+  if(a==='hlire'){st.hauto=!st.hauto;if(st.hauto&&window.voixDeverrouille)voixDeverrouille();if(!st.hauto){tais();clearTimeout(st.ht)}return render()}
   if(a==='gpause'){st.gp=!st.gp;if(st.gp)tais();return render()}
   if(a==='gnext'){tais();clearTimeout(st.gt);st.gs++;son('doux');if(st.gs>=GUIDES[st.gid].steps.length)addCoeur();return render()}
   if(a==='hic'){son('hic');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');return}
