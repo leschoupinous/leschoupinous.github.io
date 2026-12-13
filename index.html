@@ -718,7 +718,7 @@ const aideView=()=>{const k=st.aidek??aideJour(),A=AL()[k],nom=NOMS[A.c][0];st.a
 const carnetView=()=>{const got=store.get(CK(),{});const n=Object.keys(got).length;
  return `${back('home')}${aideCss}<h1 class="hd center">${st.pub==='adulte'?'Ma boîte à outils':'Mon carnet du grand'}</h1><p class="sub2 center">${n?`Tu as déjà aidé ${n} Choupinou${n>1?'s':''}. Touche un badge pour revoir comment l'aider.`:'Aide un Choupinou pour gagner ton premier badge.'}</p>
 <div class="carnet">${AL().map((A,i)=>`<button class="${got[i]?'':'pas'}" data-act="aidek" data-k="${i}"><img src="${AIDE[A.b[0]]}" alt="">${got[i]?A.b[1]:'?'}</button>`).join('')}</div>`};
-function aideInit(){const z=$('#aidez');if(!z||!$('#aidectl'))return;const A=AL()[st.aidek],nom=NOMS[A.c][0],ch=$('#aidech'),im=$('#aideimg'),bul=$('#aidebul'),ins=$('#aideinst'),ctl=$('#aidectl');
+function aideInit(){const z=$('#aidez');if(z&&!z.dataset.nt){z.dataset.nt=1;z.style.touchAction='none';z.style.webkitTouchCallout='none';z.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});z.addEventListener('contextmenu',e=>e.preventDefault())}if(!z||!$('#aidectl'))return;const A=AL()[st.aidek],nom=NOMS[A.c][0],ch=$('#aidech'),im=$('#aideimg'),bul=$('#aidebul'),ins=$('#aideinst'),ctl=$('#aidectl');
  const faits=new Set();let fl=null;
  const dire=t=>{bul.textContent=t};
  const face=f=>{im.src=f==='t'?P[A.c][10]:P[A.c][f]};
