@@ -955,7 +955,7 @@ function setDeco(k){deco=k;const[u,c,dk]=DECOS[k];const r=document.documentEleme
 setDeco(deco);
 setInterval(()=>{if(store.get('decoMan',null))return;const k=autoDeco();if(k!==deco){setDeco(k)}},15*60*1000);
 
-window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};window.choupiEtat=()=>({pub:st.pub,ado:!!st.ado});window.V=V;window.st=st;window.go=go;window.NAVMAP=NAVMAP;window.guide=guide;window.P=P;window.NAVI=NAVI;window.ENT=ENT;window.back=back;;
+window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};window.choupiEtat=()=>({pub:st.pub,ado:!!st.ado});
 
 const HUM_AD=[['Au fond des chaussettes','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['Je veux péter la forme','Plein d\'énergie à dépenser','jaune',9]];const HUM_EN=[['Aujourd\'hui, c\'est difficile','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['J\'ai plein d\'énergie','J\'ai envie de bouger','jaune',9]];const HUM_ADO=[['Ça va pas fort','Besoin de douceur','creme',10],['Ça va','Un petit plus, ce serait bien','rose-boucle',7],['J’ai de l’énergie','À dépenser ou à partager','jaune',9]];const HUMEURS=HUM_AD.slice();
 const GUIDE=['creme','lilas','jaune'];
@@ -2190,6 +2190,7 @@ app.addEventListener('input',e=>{const id=e.target.dataset.vol;if(!id)return;st.
 app.addEventListener('change',e=>{const k=e.target.dataset.shot;if(k===undefined||!e.target.files[0])return;st.shots[+k]=URL.createObjectURL(e.target.files[0]);render();if(st.shots.filter(Boolean).length===3)toast('Trois trésors trouvés, bravo bravo !')});
 ;document.addEventListener('contextmenu',e=>{const t=e.target;if(!(t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault()},{capture:true});
 render();
+window.V=V;window.st=st;window.go=go;window.NAVMAP=NAVMAP;window.guide=guide;window.P=P;window.NAVI=NAVI;window.ENT=ENT;window.back=back;
 }
 </script>
 <style id="ax-style">
