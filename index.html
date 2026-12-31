@@ -2555,31 +2555,30 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sit]');i
 /* Espace Dire les choses + bouton Tout doux (ado et adulte) */
 (function(){
 const DIRE={
- ressens:{t:'Dire ce que je ressens',s:'Quand les mots ne sortent pas.',img:'img/fil-rose-boucle.webp',bg:'#fde7ef',p:[
-  'Là, c’est trop pour moi.',
-  'Je suis triste, mais je ne sais pas encore pourquoi.',
-  'Je suis en colère. J’ai besoin d’un moment avant d’en parler.',
-  'Je me sens à l’écart.']},
- besoin:{t:'Dire ce dont j’ai besoin',s:'Une pause, du calme, être écouté…',img:'img/fil-bleu.webp',bg:'#e3f0ff',p:[
-  'J’ai besoin d’une pause.',
-  'J’ai besoin d’un peu de calme.',
-  'J’ai besoin d’être écouté, sans solution tout de suite.',
-  'J’ai besoin d’un moment seul, puis qu’on revienne vers moi.']},
- limite:{t:'Dire non, poser une limite',s:'Sans crier, sans s’excuser d’exister.',img:'img/fil-vert.webp',bg:'#e7f4df',p:[
-  'Non, je ne peux pas.',
-  'Je ne suis pas d’accord.',
-  'Arrête, s’il te plaît. Ça me fait mal.',
-  'Je préfère qu’on en parle plus tard.']},
- reparer:{t:'Réparer après un conflit',s:'Revenir l’un vers l’autre, doucement.',img:'img/fil-creme.webp',bg:'#fff3cf',p:[
-  'Pardon pour ce que j’ai dit.',
-  'Je ne voulais pas te blesser.',
-  'On peut recommencer doucement ?',
-  'Tu comptes pour moi, même quand on se dispute.']}
+ ressens:{t:'Dire ce que je ressens',te:'Dire comment je me sens',s:'Quand les mots ne sortent pas.',img:'img/fil-rose-boucle.webp',bg:'#fde7ef',p:{
+  enfant:['C’est trop pour moi.','Je suis triste.','Je suis en colère.','Je veux un câlin.'],
+  ado:['Là, c’est trop pour moi.','Je suis triste, mais je ne sais pas encore pourquoi.','Je suis en colère. J’ai besoin d’un moment avant d’en parler.','Je me sens à l’écart.'],
+  adulte:['Là, c’est trop pour moi.','Je me sens triste, sans encore savoir pourquoi.','Je suis en colère et j’ai besoin d’un moment avant d’en parler.','Je me sens à l’écart, même entouré de monde.']}},
+ besoin:{t:'Dire ce dont j’ai besoin',te:'Dire ce qu’il me faut',s:'Une pause, du calme, une écoute…',img:'img/fil-bleu.webp',bg:'#e3f0ff',p:{
+  enfant:['J’ai besoin d’une pause.','J’ai besoin de calme.','Écoute-moi, s’il te plaît.','Je veux rester un moment tranquille.'],
+  ado:['J’ai besoin d’une pause.','J’ai besoin d’un peu de calme.','J’ai besoin d’être écouté, sans solution tout de suite.','J’ai besoin d’un moment seul, puis qu’on revienne vers moi.'],
+  adulte:['J’ai besoin d’une pause.','J’ai besoin d’un moment au calme.','J’ai besoin d’être écouté, sans qu’on cherche tout de suite une solution.','J’ai besoin de m’isoler un moment, puis de revenir vers vous.']}},
+ limite:{t:'Dire non, poser une limite',te:'Dire non',s:'Sans crier, sans s’excuser d’exister.',img:'img/fil-vert.webp',bg:'#e7f4df',p:{
+  enfant:['Non, je ne veux pas.','Arrête, s’il te plaît.','Ça me fait mal.','Je veux qu’on arrête.'],
+  ado:['Non, je ne peux pas.','Je ne suis pas d’accord.','Arrête, s’il te plaît. Ça me fait mal.','Je préfère qu’on en parle plus tard.'],
+  adulte:['Non, je ne peux pas.','Je ne suis pas d’accord.','Arrêtez, s’il vous plaît. Ça me fait mal.','Je préfère que nous en parlions plus tard.']}},
+ reparer:{t:'Réparer après un conflit',te:'Dire pardon',s:'Revenir l’un vers l’autre, doucement.',img:'img/fil-creme.webp',bg:'#fff3cf',p:{
+  enfant:['Pardon.','Je ne voulais pas te faire de peine.','On peut recommencer doucement ?','Je t’aime, même quand on se dispute.'],
+  ado:['Pardon pour ce que j’ai dit.','Je ne voulais pas te blesser.','On peut recommencer doucement ?','Tu comptes pour moi, même quand on se dispute.'],
+  adulte:['Pardon pour mes mots.','Je ne voulais pas vous blesser.','Pouvons-nous recommencer doucement ?','Notre lien compte pour moi, même quand nous ne sommes pas d’accord.']}}
 };
+const direPub=()=>st.pub==='enfant'?'enfant':st.ado?'ado':'adulte';
+const direPhrases=x=>x.p[direPub()];
+const direTitre=x=>direPub()==='enfant'?x.te:x.t;
 const css=document.createElement('style');
 css.textContent=`
 body.td-btn .app{padding-top:72px}
-.td-bouton{position:fixed;z-index:180;top:calc(14px + env(safe-area-inset-top));right:max(14px,calc(50% - 201px));min-height:48px;border:2px solid rgba(255,255,255,.9);border-radius:999px;background:#fff4d6;color:#4a2f55;padding:10px 17px;font:700 17px Fredoka,Nunito,sans-serif;box-shadow:0 8px 18px rgba(30,15,45,.28)}
+.td-bouton{position:fixed;z-index:195;top:calc(14px + env(safe-area-inset-top));right:max(14px,calc(50% - 201px));min-height:48px;border:2px solid rgba(255,255,255,.9);border-radius:999px;background:#fff4d6;color:#4a2f55;padding:10px 17px;font:700 17px Fredoka,Nunito,sans-serif;box-shadow:0 8px 18px rgba(30,15,45,.28)}
 .td-bouton.on{background:#d9ecff}
 body.axo .td-bouton{display:none}
 .td-ov{position:fixed;inset:0;z-index:190;background:#40345c;color:#fff;display:flex;justify-content:center;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));font-family:Nunito,system-ui,sans-serif}
@@ -2605,18 +2604,18 @@ const adulte=()=>st.pub==='adulte'&&!st.ado;
 function direView(){
  const e=st.en||{};
  if(!e.c){
-  return guide('lilas',adulte()?'Dire les choses<small>Vous n’avez pas à trouver les mots tout seul. Choisissez ce qui ressemble le plus à ce que vous voulez dire.</small>':'Dire les choses<small>Tu n’as pas à trouver les mots tout seul. Choisis ce qui ressemble le plus à ce que tu veux dire.</small>')
-  +'<div class="dire-choices">'+Object.entries(DIRE).map(([k,x])=>`<button class="dire-choice" style="background:${x.bg}" data-dire-cat="${k}"><img src="${x.img}" alt=""><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('')+'</div>'
+  return guide('lilas',adulte()?'Dire les choses<small>Vous n’avez pas à trouver les mots sans aide. Choisissez ce qui ressemble le plus à ce que vous voulez dire.</small>':'Dire les choses<small>Tu n’as pas à trouver les mots sans aide. Choisis ce qui ressemble le plus à ce que tu veux dire.</small>')
+  +'<div class="dire-choices">'+Object.entries(DIRE).map(([k,x])=>`<button class="dire-choice" style="background:${x.bg}" data-dire-cat="${k}"><img src="${x.img}" alt=""><span><b>${direTitre(x)}</b><small>${x.s}</small></span></button>`).join('')+'</div>'
   +'<button class="dire-soft" data-dire-doux>Ou envoyer un petit mot doux</button>';
  }
  const x=DIRE[e.c];
  if(e.i==null){
   return `<button class="dire-back" data-dire-back>← Dire les choses</button>`
-  +guide(e.c==='ressens'?'rose-boucle':e.c==='besoin'?'bleu':e.c==='limite'?'vert':'creme',`${x.t}<small>${adulte()?'Touchez une phrase pour la montrer en grand, la copier ou l’envoyer.':'Touche une phrase pour la montrer en grand, la copier ou l’envoyer.'}</small>`)
-  +'<div class="dire-phrases">'+x.p.map((p,i)=>`<button class="dire-phrase" data-dire-phrase="${i}">« ${esc(p)} »</button>`).join('')+'</div>'
+  +guide(e.c==='ressens'?'rose-boucle':e.c==='besoin'?'bleu':e.c==='limite'?'vert':'creme',`${direTitre(x)}<small>${adulte()?'Touchez une phrase pour la montrer en grand, la copier ou l’envoyer.':'Touche une phrase pour la montrer en grand, la copier ou l’envoyer.'}</small>`)
+  +'<div class="dire-phrases">'+direPhrases(x).map((p,i)=>`<button class="dire-phrase" data-dire-phrase="${i}">« ${esc(p)} »</button>`).join('')+'</div>'
   +`<p class="dire-hint">${adulte()?'Vous pouvez aussi changer un mot. La phrase doit vous ressembler.':'Tu peux aussi changer un mot. La phrase doit te ressembler.'}</p>`;
  }
- const phrase=x.p[e.i];
+ const phrase=direPhrases(x)[e.i];
  return `<button class="dire-back" data-dire-phrases>← Les phrases</button>`
  +`<div class="dire-grand">« ${esc(phrase)} »</div>`
  +'<div class="dire-actions"><button data-dire-copier>Copier</button><button data-dire-envoyer>Envoyer</button></div>'
@@ -2633,7 +2632,7 @@ document.addEventListener('click',ev=>{
  if(ph){st.en.i=+ph.dataset.direPhrase;go('deux');return}
  if(ev.target.closest('[data-dire-phrases]')){st.en.i=null;go('deux');return}
  const x=st.en&&DIRE[st.en.c];if(!x||st.en.i==null)return;
- const phrase=x.p[st.en.i];
+ const phrase=direPhrases(x)[st.en.i];
  if(ev.target.closest('[data-dire-copier]')){
   if(navigator.clipboard)navigator.clipboard.writeText(phrase).then(()=>toast('Copié ! Il n’y a plus qu’à envoyer'),()=>toast('Copie impossible ici'));
   return;
