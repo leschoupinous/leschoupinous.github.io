@@ -955,7 +955,7 @@ function setDeco(k){deco=k;const[u,c,dk]=DECOS[k];const r=document.documentEleme
 setDeco(deco);
 setInterval(()=>{if(store.get('decoMan',null))return;const k=autoDeco();if(k!==deco){setDeco(k)}},15*60*1000);
 
-window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};window.choupiEtat=()=>({pub:st.pub,ado:!!st.ado});
+window.__st=()=>st;let st={pub:store.get('pub',null),ado:store.get('ado',false),urg:0,sqn:'lilas',doux:store.get('doux',false),voix:false,rdur:3,vol:{},gs:-1,gp:0,son:store.get('son',true),popped:[],view:'home',homeMode:null,step:0,e:null,m:null,l:null,ideas:[],idea:null,ch:null,shots:[],pose:{},sos:0,blue:0,mk:0};window.choupiEtat=()=>({pub:st.pub,ado:!!st.ado});
 
 const HUM_AD=[['Au fond des chaussettes','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['Je veux péter la forme','Plein d\'énergie à dépenser','jaune',9]];const HUM_EN=[['Aujourd\'hui, c\'est difficile','J\'ai besoin de douceur','creme',10],['Ça va bien','Un petit plus, ce serait chouette','rose-boucle',7],['J\'ai plein d\'énergie','J\'ai envie de bouger','jaune',9]];const HUM_ADO=[['Ça va pas fort','Besoin de douceur','creme',10],['Ça va','Un petit plus, ce serait bien','rose-boucle',7],['J’ai de l’énergie','À dépenser ou à partager','jaune',9]];const HUMEURS=HUM_AD.slice();
 const GUIDE=['creme','lilas','jaune'];
@@ -987,7 +987,42 @@ const hello=()=>{const h=new Date().getHours();return h<6||h>=21?'Bonsoir':h<12?
 const guide=(n,html,f)=>`<div class="guide"><button class="gfig" data-pet="${n}" aria-label="Caresser ${NOMS[n][0]}">${fur(n,f)}</button><div class="say">${html}</div></div>`;
 
 const V={};
+const parleAccueil=t=>{if(st.pub!=='enfant'||!st.son||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.82;u.pitch=1.05;u.volume=st.doux?.55:.9;if(window.CHOUPI_VOIX)u.voice=window.CHOUPI_VOIX;speechSynthesis.speak(u)}catch(e){}};
 V.home=()=>{
+  const adHome=st.pub==='adulte'&&!st.ado;
+  const homeCss=`<style>.home-doors{display:grid;gap:12px;margin-top:16px}.home-door{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;text-align:left;border:3px solid rgba(255,255,255,.92);border-radius:28px;padding:12px 16px 12px 10px;color:#432344;box-shadow:0 10px 22px -14px rgba(90,45,92,.45);font-family:Fredoka,Nunito,sans-serif;cursor:pointer}.home-door img{width:76px;height:76px;object-fit:contain;flex:none}.home-door b{display:block;font-size:22px;line-height:1.15;font-weight:600}.home-door small{display:block;margin-top:4px;font-family:Nunito,sans-serif;font-size:14.5px;line-height:1.3;font-weight:700;color:#6d4a68}.home-door.main{min-height:112px;padding:16px 18px 16px 12px;background:#ffe3ef}.home-door.main img{width:92px;height:92px}.home-door.main b{font-size:26px}.home-door.need{background:#e7f3ff}.home-door.together{background:#fff0cf}.home-door:active{transform:scale(.98)}.home-door:focus-visible{outline:4px solid #a2457c;outline-offset:3px}body.gros .home-door b{font-size:1.18em}body.gros .home-door small{font-size:1.05em}</style>`;
+  const topDoors=`<div class="top" style="justify-content:flex-start"><span style="display:flex;gap:6px"><button class="pubmini" data-go="reglages" aria-label="Réglages" style="display:grid;place-items:center;font-size:1.35rem;color:#9b3d74;background:#fff8fc">⚙</button><button class="pubmini" data-act="chpub" aria-label="Changer : enfant ou adulte"><img src="${st.pub==='enfant'?ENT.enfant:ENT.adulte}" alt=""></button></span></div>`;
+  if(st.step===0&&!st.homeMode){
+    const n=weekCh();
+    const bonjour=adHome?`${hello()}. Je suis là.`:st.ado?'Salut. À ton rythme.':`${hello()}, je suis là.`;
+    const sous=adHome?'Simplement, sans vous presser.':st.ado?'Rien ne sort de ton téléphone.':'On choisit doucement.';
+    const q1=adHome?'Comment vous sentez-vous, là ?':'Comment tu te sens'+(st.ado?', là ?':' ?');
+    const s1=adHome?'Juste pour commencer au bon endroit.':st.ado?'Sans avoir à tout expliquer.':'Touche une image, je te le dirai.';
+    const q2=adHome?'De quoi avez-vous besoin ?':'De quoi as-tu besoin ?';
+    const s2=adHome?'Vous poser, dire les choses, une situation…':st.ado?'Te poser, dire les choses, être aidé…':'Me calmer, dire quelque chose…';
+    const q3=adHome?'Un moment avec votre enfant ?':st.ado?'Un moment avec quelqu’un ?':'Un moment ensemble ?';
+    const s3=adHome?'Un petit lien, à deux.':st.ado?'Seulement si tu en as envie.':'Avec un grand que tu aimes.';
+    return homeCss+topDoors+guide(n,`${bonjour}<small>${sous}</small>`)+`<div class="home-doors">
+      <button class="home-door main" data-act="home-feel">${img('rose-boucle',7)}<span><b>${q1}</b><small>${s1}</small></span></button>
+      <button class="home-door need" data-act="home-needs">${img('bleu',1)}<span><b>${q2}</b><small>${s2}</small></span></button>
+      <button class="home-door together" data-act="home-together"><img src="${NAVI.deux}" alt=""><span><b>${q3}</b><small>${s3}</small></span></button>
+    </div>`;
+  }
+  if(st.step===0&&st.homeMode==='besoin'){
+    const n=weekCh();
+    const titre=adHome?'De quoi avez-vous besoin ?':'De quoi as-tu besoin ?';
+    const sous=adHome?'Choisissez ce qui vous aiderait, là, maintenant.':st.ado?'Choisis ce qui t’aiderait là, maintenant.':'Touche une image, je te le dirai.';
+    const choix=st.pub==='enfant'?[
+      ['calme','creme',0,'Me calmer','Respirer et me poser','need'],
+      ['dire','lilas',0,'Dire quelque chose','Avec des images qui parlent','main'],
+      ['aide','vert',0,'J’ai besoin d’aide','Montrer où ça ne va pas','together']
+    ]:[
+      ['calme','creme',0,'Me poser','Respirer, décharger, souffler','need'],
+      ['dire','lilas',0,'Dire les choses','Un petit mot tout prêt','main'],
+      ['situations','vert',0,'Une situation précise','Des pas concrets, dans Aide','together']
+    ];
+    return homeCss+topDoors+guide(n,`${titre}<small>${sous}</small>`)+`<div class="home-doors">${choix.map(([k,c,pose,t,sub,cls])=>`<button class="home-door ${cls}" data-act="home-need" data-k="${k}">${img(c,pose)}<span><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div>`;
+  }
   const recap=[st.e!=null?HUMEURS[st.e][0]:'',st.m!=null?st.m+' min':'',st.l?LIEUX.find(x=>x[0]===st.l)[1]:''].slice(0,st.step);
   const top=`<div class="top">${st.step?'':`<span style="display:flex;gap:6px"><button class="pubmini" data-go="reglages" aria-label="Réglages" style="display:grid;place-items:center;font-size:1.35rem;color:#9b3d74;background:#fff8fc">⚙</button><button class="pubmini" data-act="chpub" aria-label="Changer : enfant ou adulte"><img src="${st.pub==='enfant'?ENT.enfant:ENT.adulte}" alt=""></button></span>`}<button class="chipb" data-go="moment" style="background:#c2507e;color:#fff;display:inline-flex;align-items:center;gap:6px"><span style="font-size:1.05em">✦</span>${st.step?'Mon moment':'Mon moment du jour'}</button>${st.step?'<button class="chipb" data-act="reset">Recommencer</button>':''}</div>`;
   const rc=recap.length?`<div class="recap">${recap.map((t,i)=>`<button data-step="${i}" aria-label="Modifier">${esc(t)} ✎</button>`).join('')}</div>`:'';
@@ -2034,7 +2069,7 @@ function grains(){
   if(coq){const k=1+Math.sin(coq.t/6)*.06;x.save();x.translate(coq.x,coq.y);x.scale(k*1.4,1.4/k);x.drawImage(SPR[0],-22,-22,44,44);x.fillStyle='#fff';x.beginPath();x.arc(-6,-3,4.2,0,6.283);x.arc(6,-3,4.2,0,6.283);x.fill();x.fillStyle='#222';x.beginPath();x.arc(-5,-2.5,2.2,0,6.283);x.arc(7,-2.5,2.2,0,6.283);x.fill();x.strokeStyle='#222';x.lineWidth=1.6;x.beginPath();x.arc(1,3,4,.2,2.9);x.stroke();x.restore()}
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 
-function render(){HUMEURS.splice(0,3,...(st.pub==='enfant'?HUM_EN:st.ado?HUM_ADO:HUM_AD));LIEUX[1][2]=st.pub==='enfant'?'En ville ou en voiture 🚗':'Dans la rue, au travail…';if(!st.pub&&st.view!=='entree')st.view='entree';const first=st.view==='entree'&&!st.pub;const sb=!(st.view==='home'&&st.step===0)&&!first;app.classList.toggle('hasback',sb);const ent_=st.view==='entree';document.body.classList.toggle('sombre',ent_?false:!!DECOS[deco][2]);app.innerHTML=(ent_?`<div class="sky" style="background:url(${ENT.fond}) center bottom/cover no-repeat,#e9def4"></div>`:'<div class="sky"></div>')+(sb?'<button class="retour" data-act="retour" aria-label="Revenir en arrière"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#F4C0D1"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M27 15l-9 9 9 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+V[st.view]()+(first?'':nav());nbspFr(app);after();if(st.view==='entree'&&!st.entreeMus){st.entreeMus=1;const m_=()=>{document.removeEventListener('pointerdown',m_,true);if(st.view==='entree')musiqueStart()};document.addEventListener('pointerdown',m_,true)}if(st.view==='entree'&&!st.entreeDit){st.entreeDit=1;0}}
+function render(){HUMEURS.splice(0,3,...(st.pub==='enfant'?HUM_EN:st.ado?HUM_ADO:HUM_AD));LIEUX[1][2]=st.pub==='enfant'?'En ville ou en voiture 🚗':'Dans la rue, au travail…';if(!st.pub&&st.view!=='entree')st.view='entree';const first=st.view==='entree'&&!st.pub;const sb=!(st.view==='home'&&st.step===0&&!st.homeMode)&&!first;app.classList.toggle('hasback',sb);const ent_=st.view==='entree';document.body.classList.toggle('sombre',ent_?false:!!DECOS[deco][2]);app.innerHTML=(ent_?`<div class="sky" style="background:url(${ENT.fond}) center bottom/cover no-repeat,#e9def4"></div>`:'<div class="sky"></div>')+(sb?'<button class="retour" data-act="retour" aria-label="Revenir en arrière"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#F4C0D1"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M27 15l-9 9 9 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+V[st.view]()+(first?'':nav());nbspFr(app);after();if(st.view==='entree'&&!st.entreeMus){st.entreeMus=1;const m_=()=>{document.removeEventListener('pointerdown',m_,true);if(st.view==='entree')musiqueStart()};document.addEventListener('pointerdown',m_,true)}if(st.view==='entree'&&!st.entreeDit){st.entreeDit=1;0}}
 function go(v,noHist){if(st.view!==v){try{ambStopAll()}catch(e){}try{if(typeof rfMusStop==='function')rfMusStop()}catch(e){}try{tais()}catch(e){}}if(v==='ami'&&st.view!=='ami'){st.emp={t:0};st.empI=null}if(v==='sos'&&st.view!=='sos'){st.urg=0;st.prot=false}if(st.view==='genoux'&&v!=='genoux'){ronStop();clearInterval(st.gi)}if(st.view==='cocon'&&v!=='cocon'){try{ambStop('pluie')}catch(e){}}if(v!=='idea')lectStop();if(!noHist&&st.view!==v){st.hist=(st.hist||[]);st.hist.push(st.view);if(st.hist.length>30)st.hist.shift()}if(v!=='wait')musiqueStop();if(st.fly){st.fly.remove();st.fly=null}rustleStop();tais();clearTimeout(st.ht);st.hauto=false;brush(0);clearInterval(st.tm);clearTimeout(st.br);clearTimeout(st.rt);clearTimeout(st.gt);if(v==='blagues'){st.bl=null;st.blOn=false}st.view=v;if(v==='sos'){st.sos=0;st.blue=0}render();window.scrollTo(0,0)}
 
 function after(){
@@ -2101,10 +2136,21 @@ function sand(){
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.act==='home-feel'){son('tap');parleAccueil('Comment tu te sens ?');st.homeMode='humeur';st.step=0;return render()}
+  if(d.act==='home-needs'){son('tap');parleAccueil('De quoi as-tu besoin ?');st.homeMode='besoin';st.step=0;return render()}
+  if(d.act==='home-together'){son('tap');go('deux');parleAccueil('Un moment ensemble ?');return}
+  if(d.act==='home-need'){
+    son('tap');
+    if(d.k==='calme'){go('calme');parleAccueil('Me calmer');return}
+    if(d.k==='dire'&&st.pub==='enfant'){const aide=document.querySelector('.ax-nb');if(aide){aide.click();const besoin=document.querySelector('[data-ax="besoin"]');if(besoin)besoin.click()}return}
+    if(d.k==='aide'){const aide=document.querySelector('.ax-nb');if(aide){aide.click();const mal=document.querySelector('[data-ax="mal"]');if(mal)mal.click()}return}
+    if(d.k==='dire'){st.dtab='mots';st.dcat='Réconforter';st.en={};return go('deux')}
+    if(d.k==='situations'){const aide=document.querySelector('.ax-nb');if(aide)aide.click();return}
+  }
   if(d.pet){const n=d.pet,nowp=performance.now();st.ptaps=(st.ptaps||[]).filter(x=>nowp-x<900);st.ptaps.push(nowp);if(st.ptaps.length>=3){giggle();if(st.ptaps.length===3)toast(NOMS[n][0]+' : Hihihi, que c\'est rigolo !')}else son('coucou');st.pose[n]=nextPose(n);b.querySelector('img').src=P[n][st.pose[n]];b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(d.talk){const bu=$('#bu');let m;do{m=rnd(MOTS)}while(m===bu.textContent);bu.textContent=m}return}
   if(d.go&&d.go.startsWith('guide-')){st.gid=d.go.slice(6);st.gs=-1;st.gp=0;return go('guide')}
   if(d.act&&d.act.startsWith('lt')&&ltAct(d.act,b))return;
-  if(d.go){if(d.go!=='lettre'||b.closest('.tiles'))st.ltvoir=null;return go(d.go)}
+  if(d.go){if(d.go==='home'){st.homeMode=null;st.step=0;st.e=st.m=st.l=null;st.ideas=[]}if(d.go!=='lettre'||b.closest('.tiles'))st.ltvoir=null;return go(d.go)}
   if(d.dtab){st.dtab=d.dtab;son('tap');return render()}
   if(d.dcat){st.dcat=d.dcat;son('tap');return render()}
   if(d.copy2){const t=MSG[st.dcat||Object.keys(MSG)[0]][+d.copy2];try{navigator.clipboard.writeText(t).then(()=>toast('Copié ! Il n\'y a plus qu\'à envoyer'),()=>toast('Copie impossible ici'))}catch(err){toast('Copie impossible ici')}return}
@@ -2116,7 +2162,7 @@ app.addEventListener('click',e=>{
   if(d.sleep){const m=+d.sleep;st.sleep=m;clearTimeout(st.sleepT);st.sleepT=setTimeout(()=>{ambStopAll();if(st.view==='sons')render()},m*60000);toast('Les sons s\'arrêteront dans '+m+' minutes');return render()}
   if(d.hist){st.hi=+d.hist;st.hp=0;return go('histoire')}
   if(d.met){const k=+d.met,h=store.get('meteo',[]);h.push({d:new Date().toDateString(),k});st.pose.rose=[6,4,7,2,10][k];store.set('meteo',h.slice(-200));son('tap');toast(METEOS[k][3]);return render()}
-  if(d.e){son('tap');st.e=+d.e;st.re=rnd((st.pub==='adulte'&&!st.ado?R_E_AD:st.ado?R_E_ADO:R_E)[st.e]);st.step=1;return render()}
+  if(d.e){son('tap');parleAccueil(HUMEURS[+d.e][0]);st.e=+d.e;st.re=rnd((st.pub==='adulte'&&!st.ado?R_E_AD:st.ado?R_E_ADO:R_E)[st.e]);st.step=1;return render()}
   if(d.m){son('tap');st.m=+d.m;st.step=2;return render()}
   if(d.l){son('chime');st.l=d.l;st.step=3;st.ideas=[];findIdeas();return render()}
   if(d.step){st.step=+d.step;return render()}
@@ -2143,7 +2189,7 @@ app.addEventListener('click',e=>{
   if(a==='secouer'){const all=store.get('moments',[]);if(!all.length)return toast('Écris d\'abord un beau moment pour ton bocal ♥');st.bm=null;st.shake=1;render();{const o=[...POPS.keys()].sort(()=>Math.random()-.5);[0,150,320,470,640].forEach((t,k)=>setTimeout(()=>bulPop(o[k]),t))};setTimeout(()=>{st.shake=0;const others=all.filter(x=>x!==st.lastBm);st.bm=rnd(others.length?others:all);st.lastBm=st.bm;son('chime');render();if(all.length<3)toast('Plus tu ranges de beaux moments, plus ton bocal en a à te rendre.')},950);return}
   if(a==='ramasse'){st.gfill&&st.gfill();son('whoosh');return toast('Le sac est tout plein, tu peux recommencer !')}
   if(a==='pub'&&d.p==='adulte'&&st.pub==='enfant'&&!d.ok){return ageGate()}
-  if(a==='pub'){st.ado=d.p==='ado';store.set('ado',st.ado);st.pub=st.ado?'adulte':d.p;store.set('pub',st.pub);son('harpe');musiqueStop();st.hist=[];st.view='home';st.step=0;window.scrollTo(0,0);return render()}
+  if(a==='pub'){st.ado=d.p==='ado';store.set('ado',st.ado);st.pub=st.ado?'adulte':d.p;store.set('pub',st.pub);son('harpe');musiqueStop();st.hist=[];st.view='home';st.homeMode=null;st.step=0;window.scrollTo(0,0);return render()}
   if(a==='chpub'){tais();st.hist=[st.view];st.view='entree';window.scrollTo(0,0);return render()}
   if(a==='bnext'){bNouvelle();son('doux');return render()}if(a==='bzen'){st.bzen=!st.bzen;toast(st.bzen?'Bulles sans fin : elles repoussent tout doucement quand tu fais une pause':'Bulles sans fin arrêtées');render();if(!st.bzen)bZenOff();return}
   if(a==='cch'){st.cch=d.k;return render()}
@@ -2161,9 +2207,9 @@ app.addEventListener('click',e=>{
   if(a==='hnext'){tais();clearTimeout(st.ht);st.hp++;son('doux');return render()}
   if(a==='hprev'){tais();clearTimeout(st.ht);st.hp--;return render()}
   if(a==='tirer'){{const g=$('.gfig');if(g){g.classList.remove('hop');void g.offsetWidth;g.classList.add('hop')}}st.card=rnd(CARTES.filter(c=>c!==st.card));{const v=store.get('cartesVues',[]),k=CARTES.indexOf(st.card);if(k>=0&&!v.includes(k)){v.push(k);store.set('cartesVues',v)}}st.cardOn=false;render();son('chime');requestAnimationFrame(()=>requestAnimationFrame(()=>{st.cardOn=true;const f=$('.flip');if(f)f.classList.add('on');{const dk=$('.deck');if(dk)dk.classList.remove('attend')}if(!$('.deck+.row'))$('.deck').insertAdjacentHTML('afterend','<div class="row"><button class="soft" data-act="tirer">Une autre carte</button></div>')}));return}
-  if(a==='retour'){son('tap');if(st.view==='home'&&st.step>0){st.step--;return render()}const h=st.hist||[];let v=h.pop();while(v===st.view&&h.length)v=h.pop();return go(v||'home',true)}
+  if(a==='retour'){son('tap');if(st.view==='home'&&st.step===0&&st.homeMode){st.homeMode=null;return render()}if(st.view==='home'&&st.step>0){st.step--;return render()}const h=st.hist||[];let v=h.pop();while(v===st.view&&h.length)v=h.pop();return go(v||'home',true)}
   if(a==='deco'){const k=['auto',...Object.keys(DECOS)],cur=store.get('decoMan',null)||'auto',nx=k[(k.indexOf(cur)+1)%k.length];if(nx==='auto'){store.set('decoMan',null);setDeco(autoDeco())}else{store.set('decoMan',nx);setDeco(nx)}return render()}
-  if(a==='reset'){st.greet=null;st.step=0;st.e=st.m=st.l=null;st.ideas=[];return go('home')}
+  if(a==='reset'){st.greet=null;st.homeMode=null;st.step=0;st.e=st.m=st.l=null;st.ideas=[];return go('home')}
   if(a==='more'){findIdeas();return render()}
   if(a==='go'){st.left=st.m*60;go('wait');return musiqueStart()}
   if(a==='done'){go('fete');return setTimeout(addCoeur,600)}
