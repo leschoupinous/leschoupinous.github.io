@@ -1017,9 +1017,9 @@ V.home=()=>{
       ['dire','lilas',0,'Dire quelque chose','Avec des images qui parlent','main'],
       ['aide','vert',0,'J’ai besoin d’aide','Montrer où ça ne va pas','together']
     ]:[
-      ['calme','creme',0,'Me poser','Respirer, décharger, souffler','need'],
-      ['dire','lilas',0,'Dire les choses','Un petit mot tout prêt','main'],
-      ['situations','vert',0,'Une situation précise','Des pas concrets, dans Aide','together']
+      ['calme','creme',0,'Me poser','Respirer et redescendre','need'],
+      ['dire','lilas',0,'Dire les choses','Trouver les mots pour le dire','main'],
+      ['situations','vert',0,'Une situation précise','Des idées pas à pas pour ce moment','together']
     ];
     return homeCss+topDoors+guide(n,`${titre}<small>${sous}</small>`)+`<div class="home-doors">${choix.map(([k,c,pose,t,sub,cls])=>`<button class="home-door ${cls}" data-act="home-need" data-k="${k}">${img(c,pose)}<span><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div>`;
   }
@@ -2138,13 +2138,13 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.act==='home-feel'){son('tap');parleAccueil('Comment tu te sens ?');st.homeMode='humeur';st.step=0;return render()}
   if(d.act==='home-needs'){son('tap');parleAccueil('De quoi as-tu besoin ?');st.homeMode='besoin';st.step=0;return render()}
-  if(d.act==='home-together'){son('tap');go('deux');parleAccueil('Un moment ensemble ?');return}
+  if(d.act==='home-together'){son('tap');st.en={};go('deux');parleAccueil('Un moment ensemble ?');return}
   if(d.act==='home-need'){
     son('tap');
     if(d.k==='calme'){go('calme');parleAccueil('Me calmer');return}
     if(d.k==='dire'&&st.pub==='enfant'){const aide=document.querySelector('.ax-nb');if(aide){aide.click();const besoin=document.querySelector('[data-ax="besoin"]');if(besoin)besoin.click()}return}
     if(d.k==='aide'){const aide=document.querySelector('.ax-nb');if(aide){aide.click();const mal=document.querySelector('[data-ax="mal"]');if(mal)mal.click()}return}
-    if(d.k==='dire'){st.dtab='mots';st.dcat='Réconforter';st.en={};return go('deux')}
+    if(d.k==='dire'){st.en={t:'dire'};return go('deux')}
     if(d.k==='situations'){const aide=document.querySelector('.ax-nb');if(aide)aide.click();return}
   }
   if(d.pet){const n=d.pet,nowp=performance.now();st.ptaps=(st.ptaps||[]).filter(x=>nowp-x<900);st.ptaps.push(nowp);if(st.ptaps.length>=3){giggle();if(st.ptaps.length===3)toast(NOMS[n][0]+' : Hihihi, que c\'est rigolo !')}else son('coucou');st.pose[n]=nextPose(n);b.querySelector('img').src=P[n][st.pose[n]];b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(d.talk){const bu=$('#bu');let m;do{m=rnd(MOTS)}while(m===bu.textContent);bu.textContent=m}return}
@@ -2543,12 +2543,165 @@ changement:{t:'Le plan B en image',d:'Quand ça change, on dessine ou on écrit 
 fatigue:{t:'La pause sans excuse',d:'Un moment seul, prévu et annoncé, sans avoir à se justifier. Recharger ses batteries, c\'est prendre soin du lien aussi.'},
 noires:{t:'Rester accompagné',d:'Ne pas rester seul avec ces pensées. Un appel, une présence, une lumière allumée, et le 3114 à portée de main, jour et nuit.'}};
 const SITCSS=`<style>.sub{color:#fff8e6!important;text-shadow:0 1px 6px rgba(0,0,0,.35)}.sub2{color:#ffe9a8!important}.sit-hero{text-align:center;padding:6px 0 2px}.sit-hero img{max-width:240px;max-height:210px;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(74,47,85,.22))}.sit-pas{display:grid;gap:10px;margin:14px 0}.sit-pas button{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px dashed #e8b7cd;border-radius:20px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}.sit-pas button .n{flex:0 0 34px;height:34px;border-radius:50%;background:#f4c0d1;color:#5e1f4c;font-weight:900;display:grid;place-items:center}.sit-pas button.fait{border-style:solid;border-color:#b7dfc8;background:#f2fbf5}.sit-pas button.fait .n{background:#b7dfc8}.sit-phrase{background:#fff7e8;border:2px solid #f2d492;border-radius:20px;padding:16px;text-align:center;font-size:18px;line-height:1.45;margin:14px 0}.sit-propo{background:linear-gradient(160deg,#fdf0f6,#eef6ff);border:2px solid #e8b7cd;border-radius:24px;padding:18px;margin:14px 0}.sit-propo b{color:#5e1f4c;font-size:18px}.sit-propo p{margin:8px 0 0;line-height:1.55}</style>`;
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-check]');if(b)b.classList.toggle('fait');const m=ev.target.closest('[data-motdirect]');if(m){st.dtab='mots';st.dcat='Réconforter';st.en={};go('deux')}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-check]');if(b)b.classList.toggle('fait');const m=ev.target.closest('[data-motdirect]');if(m){st.en={t:'dire'};go('deux')}});
 const sitCards=()=>Object.entries(SIT).map(([k,x])=>`<button class="card" data-go="sit" data-sit="${k}"><span class="tile"><img src="${x.i}" alt=""></span><span><b>${x.t}</b><span>Des solutions, pas à pas</span></span></button>`).join('')+`<button class="card" data-go="noires"><span class="tile"><img src="img/sit-noires-det.webp" alt=""></span><span><b>Idées noires</b><span>De l'aide, tout de suite</span></span></button>`;
 V.situations=()=>`<h1 class="hd">${st.ado?'Les situations':'Les situations'}</h1><p class="sub">${st.ado?'Choisis ce qui te parle, on traverse ça ensemble.':'Choisissez la situation, on la traverse ensemble, pas à pas.'}</p><div class="cards">${sitCards()}</div>`;
 window.__goSit=()=>go('situations');window.__goSitKey=k=>{st.sit=k;go(k==='noires'?'noires':'sit')};
 V.sit=()=>{if(st.sit==='noires')return V.noires();const x=SIT[st.sit]||SIT.crise;const pr=PROPO[st.sit]||PROPO.crise;return `${SITCSS}<div class="sit-hero"><img src="${x.i}" alt=""></div><h1 class="hd center">${x.t}</h1><p class="sub center">${x.intro}</p><div class="sit-pas">${x.pas.map((t,i)=>`<button data-check><span class="n">${i+1}</span><span>${t}</span></button>`).join('')}</div><p class="sub2 center">Touchez chaque pas quand il est fait, à votre rythme.</p><div class="sit-phrase">« ${x.phrase} »</div><div class="sit-propo"><b>${pr.t}</b><p>${pr.d}</p></div><div class="cards"><button class="card" ${x.outil[0]==='deux'?'data-motdirect':`data-go="${x.outil[0]}"`}><span class="tile"><img src="${x.i}" alt=""></span><span><b>${x.outil[1]}</b><span>Dans l'appli, tout de suite</span></span></button><button class="card" data-go="situations"><span class="tile"><img src="${ENT.adulte}" alt=""></span><span><b>Retour aux situations</b><span>Choisir autre chose</span></span></button></div>`};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sit]');if(!b)return;st.sit=b.dataset.sit},true);
+</script>
+
+<script>
+/* Espace Dire les choses + bouton Tout doux (ado et adulte) */
+(function(){
+const DIRE={
+ ressens:{t:'Dire ce que je ressens',s:'Quand les mots ne sortent pas.',img:'img/fil-rose-boucle.webp',bg:'#fde7ef',p:[
+  'Là, c’est trop pour moi.',
+  'Je suis triste, mais je ne sais pas encore pourquoi.',
+  'Je suis en colère. J’ai besoin d’un moment avant d’en parler.',
+  'Je me sens à l’écart.']},
+ besoin:{t:'Dire ce dont j’ai besoin',s:'Une pause, du calme, être écouté…',img:'img/fil-bleu.webp',bg:'#e3f0ff',p:[
+  'J’ai besoin d’une pause.',
+  'J’ai besoin d’un peu de calme.',
+  'J’ai besoin d’être écouté, sans solution tout de suite.',
+  'J’ai besoin d’un moment seul, puis qu’on revienne vers moi.']},
+ limite:{t:'Dire non, poser une limite',s:'Sans crier, sans s’excuser d’exister.',img:'img/fil-vert.webp',bg:'#e7f4df',p:[
+  'Non, je ne peux pas.',
+  'Je ne suis pas d’accord.',
+  'Arrête, s’il te plaît. Ça me fait mal.',
+  'Je préfère qu’on en parle plus tard.']},
+ reparer:{t:'Réparer après un conflit',s:'Revenir l’un vers l’autre, doucement.',img:'img/fil-creme.webp',bg:'#fff3cf',p:[
+  'Pardon pour ce que j’ai dit.',
+  'Je ne voulais pas te blesser.',
+  'On peut recommencer doucement ?',
+  'Tu comptes pour moi, même quand on se dispute.']}
+};
+const css=document.createElement('style');
+css.textContent=`
+body.td-btn .app{padding-top:72px}
+.td-bouton{position:fixed;z-index:180;top:calc(14px + env(safe-area-inset-top));right:max(14px,calc(50% - 201px));min-height:48px;border:2px solid rgba(255,255,255,.9);border-radius:999px;background:#fff4d6;color:#4a2f55;padding:10px 17px;font:700 17px Fredoka,Nunito,sans-serif;box-shadow:0 8px 18px rgba(30,15,45,.28)}
+.td-bouton.on{background:#d9ecff}
+body.axo .td-bouton{display:none}
+.td-ov{position:fixed;inset:0;z-index:190;background:#40345c;color:#fff;display:flex;justify-content:center;overflow-y:auto;padding:calc(22px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));font-family:Nunito,system-ui,sans-serif}
+.td-in{width:100%;max-width:390px;margin:auto 0}
+.td-guide{display:flex;align-items:center;gap:13px}.td-guide img{width:82px;height:82px;object-fit:contain}
+.td-say{background:#fffaf3;color:#4a2f55;border-radius:24px;padding:16px 18px;font:600 25px/1.25 Fredoka,Nunito,sans-serif;flex:1}
+.td-say small{display:block;margin-top:6px;font:600 16px/1.4 Nunito,sans-serif;color:#725276}
+.td-chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.td-chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 11px;font-size:14px;font-weight:700}
+.td-choices{display:grid;gap:12px}.td-choice{min-height:64px;border:0;border-radius:22px;background:#fffaf3;color:#432344;font:700 19px Nunito,sans-serif;padding:14px 18px;text-align:left}.td-choice.primary{background:#d9ecff}
+.td-note{color:#efe7ff;font-size:16px;line-height:1.45;margin:18px 2px 0}
+.dire-back{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:10px 15px;font-weight:800;margin-bottom:14px;min-height:48px}
+.dire-choices{display:grid;gap:12px;margin-top:18px}.dire-choice{display:flex;align-items:center;gap:13px;width:100%;min-height:84px;border:3px solid rgba(255,255,255,.92);border-radius:27px;padding:11px 15px 11px 10px;color:#432344;text-align:left}
+.dire-choice img{width:64px;height:64px;object-fit:contain;flex:none}.dire-choice b{display:block;font:600 21px/1.18 Fredoka,Nunito,sans-serif}.dire-choice small{display:block;margin-top:4px;font-size:14px;color:#68466d;line-height:1.3}
+.dire-soft{display:block;margin:16px auto 0;border:0;background:transparent;color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:4px;min-height:48px}
+.dire-phrases{display:grid;gap:11px;margin-top:18px}.dire-phrase{border:0;border-radius:22px;background:#fffaf3;color:#432344;padding:17px 18px;text-align:left;font:700 18px/1.4 Nunito,sans-serif;box-shadow:0 10px 22px -16px rgba(30,15,45,.55)}
+.dire-grand{background:#fffaf3;color:#432344;border-radius:30px;padding:30px 24px;margin-top:20px;font:600 29px/1.35 Fredoka,Nunito,sans-serif;text-align:center;box-shadow:0 16px 32px -18px rgba(30,15,45,.55)}
+.dire-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.dire-actions button{min-height:58px;border:0;border-radius:20px;background:#d9ecff;color:#432344;font-weight:800;font-size:17px}.dire-actions button:last-child{background:#ec6f9f;color:#fff}
+.dire-hint{color:#fff8e6;text-shadow:0 1px 6px rgba(0,0,0,.35);font-size:15px;line-height:1.45;text-align:center;margin:16px 4px 0}
+`;
+document.head.appendChild(css);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const adulte=()=>st.pub==='adulte'&&!st.ado;
+function direView(){
+ const e=st.en||{};
+ if(!e.c){
+  return guide('lilas',adulte()?'Dire les choses<small>Vous n’avez pas à trouver les mots tout seul. Choisissez ce qui ressemble le plus à ce que vous voulez dire.</small>':'Dire les choses<small>Tu n’as pas à trouver les mots tout seul. Choisis ce qui ressemble le plus à ce que tu veux dire.</small>')
+  +'<div class="dire-choices">'+Object.entries(DIRE).map(([k,x])=>`<button class="dire-choice" style="background:${x.bg}" data-dire-cat="${k}"><img src="${x.img}" alt=""><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('')+'</div>'
+  +'<button class="dire-soft" data-dire-doux>Ou envoyer un petit mot doux</button>';
+ }
+ const x=DIRE[e.c];
+ if(e.i==null){
+  return `<button class="dire-back" data-dire-back>← Dire les choses</button>`
+  +guide(e.c==='ressens'?'rose-boucle':e.c==='besoin'?'bleu':e.c==='limite'?'vert':'creme',`${x.t}<small>${adulte()?'Touchez une phrase pour la montrer en grand, la copier ou l’envoyer.':'Touche une phrase pour la montrer en grand, la copier ou l’envoyer.'}</small>`)
+  +'<div class="dire-phrases">'+x.p.map((p,i)=>`<button class="dire-phrase" data-dire-phrase="${i}">« ${esc(p)} »</button>`).join('')+'</div>'
+  +`<p class="dire-hint">${adulte()?'Vous pouvez aussi changer un mot. La phrase doit vous ressembler.':'Tu peux aussi changer un mot. La phrase doit te ressembler.'}</p>`;
+ }
+ const phrase=x.p[e.i];
+ return `<button class="dire-back" data-dire-phrases>← Les phrases</button>`
+ +`<div class="dire-grand">« ${esc(phrase)} »</div>`
+ +'<div class="dire-actions"><button data-dire-copier>Copier</button><button data-dire-envoyer>Envoyer</button></div>'
+ +`<p class="dire-hint">${adulte()?'Vous pouvez montrer cet écran, copier la phrase ou l’envoyer.':'Tu peux montrer cet écran, copier la phrase ou l’envoyer.'}</p>`;
+}
+const deuxOrig=V.deux;
+V.deux=function(){return st.en&&st.en.t==='dire'?direView():deuxOrig()};
+document.addEventListener('click',ev=>{
+ const cat=ev.target.closest('[data-dire-cat]');
+ if(cat){st.en={t:'dire',c:cat.dataset.direCat,i:null};go('deux');return}
+ if(ev.target.closest('[data-dire-back]')){st.en={t:'dire'};go('deux');return}
+ if(ev.target.closest('[data-dire-doux]')){st.en={t:'mots'};go('deux');return}
+ const ph=ev.target.closest('[data-dire-phrase]');
+ if(ph){st.en.i=+ph.dataset.direPhrase;go('deux');return}
+ if(ev.target.closest('[data-dire-phrases]')){st.en.i=null;go('deux');return}
+ const x=st.en&&DIRE[st.en.c];if(!x||st.en.i==null)return;
+ const phrase=x.p[st.en.i];
+ if(ev.target.closest('[data-dire-copier]')){
+  if(navigator.clipboard)navigator.clipboard.writeText(phrase).then(()=>toast('Copié ! Il n’y a plus qu’à envoyer'),()=>toast('Copie impossible ici'));
+  return;
+ }
+ if(ev.target.closest('[data-dire-envoyer]')){
+  if(navigator.share)navigator.share({text:phrase}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(phrase).then(()=>toast('Copié ! Il n’y a plus qu’à envoyer'),()=>toast('Copie impossible ici'));
+ }
+});
+let tdActif=false,tdAvant=null,tdBouton=null,tdOv=null;
+function tdVisible(){return st.pub==='adulte'}
+function tdMaj(){
+ const visible=tdVisible();
+ document.body.classList.toggle('td-btn',visible);
+ if(!visible){if(tdActif)tdRevenir();if(tdBouton)tdBouton.remove();tdBouton=null;return}
+ if(!tdBouton){
+  tdBouton=document.createElement('button');tdBouton.type='button';tdBouton.className='td-bouton';
+  tdBouton.addEventListener('click',()=>tdActif?tdRevenir():tdOuvrir());
+  document.body.appendChild(tdBouton);
+ }
+ tdBouton.classList.toggle('on',tdActif);
+ const tdLabel=tdActif?'↩\u00a0 Revenir':'☾\u00a0 Tout doux';
+ if(tdBouton.textContent!==tdLabel)tdBouton.textContent=tdLabel;
+ tdBouton.setAttribute('aria-label',tdActif?'Revenir aux réglages habituels':'Tout doux : baisser les sons, couper les animations et agrandir le texte');
+}
+function tdOuvrir(){
+ if(tdActif)return;
+ tdAvant={doux:st.doux,gros:document.body.classList.contains('gros'),reduit:document.body.classList.contains('reduit')};
+ tdActif=true;st.doux=true;
+ document.body.classList.add('gros','reduit');
+ try{if(typeof applyDoux==='function')applyDoux()}catch(e){}
+ try{musiqueStop()}catch(e){}
+ try{ensMusStop()}catch(e){}
+ try{sosStop()}catch(e){}
+ try{speechSynthesis.cancel()}catch(e){}
+ const ad=adulte();
+ tdOv=document.createElement('div');tdOv.className='td-ov';tdOv.setAttribute('role','dialog');tdOv.setAttribute('aria-label','Tout doux');
+ tdOv.innerHTML=`<div class="td-in">
+  <div class="td-guide"><img src="img/fil-creme.webp" alt=""><div class="td-say">Tout doux.<small>${ad?'On baisse tout, doucement. Vous n’avez rien à expliquer.':'On baisse tout. Tu n’as rien à expliquer.'}</small></div></div>
+  <div class="td-chips"><span>Animations coupées</span><span>Sons baissés</span><span>Texte agrandi</span></div>
+  <div class="td-choices">
+   <button class="td-choice primary" data-td="respirer">Respirer une minute</button>
+   <button class="td-choice" data-td="dire">Dire les choses</button>
+   <button class="td-choice" data-td="aide">${ad?'Une situation précise':'J’ai besoin d’aide'}</button>
+  </div>
+  <p class="td-note">${ad?'Quand vous serez prêt, touchez « Revenir » en haut. Vos réglages habituels n’auront pas été changés.':'Quand tu seras prêt, touche « Revenir » en haut. Tes réglages habituels n’auront pas été changés.'}</p>
+ </div>`;
+ document.body.appendChild(tdOv);
+ tdOv.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-td]');if(!b)return;
+  const k=b.dataset.td;tdFermerEcran();
+  if(k==='respirer')go('sos');
+  else if(k==='dire'){st.en={t:'dire'};go('deux')}
+  else{const aide=document.querySelector('.ax-nb');if(aide)aide.click()}
+ });
+ tdMaj();
+}
+function tdFermerEcran(){if(tdOv)tdOv.remove();tdOv=null}
+function tdRevenir(){
+ tdFermerEcran();tdActif=false;
+ if(tdAvant){st.doux=tdAvant.doux;document.body.classList.toggle('gros',tdAvant.gros);document.body.classList.toggle('reduit',tdAvant.reduit)}
+ tdAvant=null;
+ try{if(typeof applyDoux==='function')applyDoux()}catch(e){}
+ tdMaj();
+}
+new MutationObserver(tdMaj).observe(document.body,{childList:true,subtree:true});
+tdMaj();
+})();
 </script>
 </body>
 </html>
